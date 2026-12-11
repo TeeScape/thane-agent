@@ -29,7 +29,7 @@ import (
 	"sync"
 	"time"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
 // DefaultModel is empty: when no model is configured, the first installed
@@ -437,7 +437,7 @@ func (p *provider) explain(err error, model string) error {
 	case e.Status == http.StatusNotFound && strings.Contains(low, "model") && strings.Contains(low, "not found"):
 		e.Message += fmt.Sprintf(" (install it with `ollama pull %s`, or choose an installed model with /model)", model)
 	case strings.Contains(low, "does not support tools"):
-		e.Message = fmt.Sprintf("model %q does not support tools (function calling), which kod needs; "+
+		e.Message = fmt.Sprintf("model %q does not support tools (function calling), which thane needs; "+
 			"choose a tool-capable model such as qwen2.5 or llama3.1 (`ollama show <model>` lists its capabilities)", model)
 	case strings.Contains(low, "does not support thinking"):
 		e.Message += ` (remove "think" from this provider's extra settings)`

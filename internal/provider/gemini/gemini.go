@@ -33,7 +33,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
 // DefaultModel is used when the config names no model. It is the Flash

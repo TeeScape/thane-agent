@@ -1,7 +1,7 @@
 // Package claudecli uses the user's logged-in Claude Code subscription by
 // running the `claude` binary as a plain model: its own tools, MCP servers,
 // plugins, hooks, skills and CLAUDE.md files are kept out of the call, so
-// every action still goes through kod's tools and permission gate. Tool
+// every action still goes through thane's tools and permission gate. Tool
 // calls travel as text (see protocol.go).
 package claudecli
 
@@ -22,7 +22,7 @@ import (
 	"sync"
 	"time"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
 // DefaultModel is empty: --model is omitted and Claude Code picks its own
@@ -143,7 +143,7 @@ func argSafe(s string) string {
 //     MEMORY.md (a second guard besides --setting-sources);
 //   - CLAUDE_CODE_DISABLE_ATTACHMENTS: claude would otherwise read any file
 //     named as "@path" in the prompt text (which holds tool output), outside
-//     kod's permission gate;
+//     thane's permission gate;
 //   - ENABLE_CLAUDEAI_MCP_SERVERS=false: no claude.ai connectors;
 //   - CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: no telemetry, error
 //     reporting or update checks;
@@ -199,13 +199,13 @@ func (p *Provider) Stream(ctx context.Context, req llm.Request, onEvent func(llm
 
 	// claude runs in a fresh empty directory, so nothing from the user's
 	// projects (CLAUDE.md, .claude/, .mcp.json) is near it.
-	dir, err := os.MkdirTemp("", "kod-claude-")
+	dir, err := os.MkdirTemp("", "thane-claude-")
 	if err != nil {
 		return nil, fmt.Errorf("claude-cli: %v", err)
 	}
 	defer os.RemoveAll(dir)
 
-	// rctx also ends when kod aborts the run itself (failed isolation check).
+	// rctx also ends when thane aborts the run itself (failed isolation check).
 	rctx, abort := context.WithCancel(ctx)
 	defer abort()
 	cmd := exec.CommandContext(rctx, p.bin, args(buildSystemPrompt(req.System, req.Tools), model)...)
@@ -318,7 +318,7 @@ func (r *run) loginProblem() (said string, ok bool) {
 }
 
 // notLoggedIn replaces claude's advice ("Please run /login") with advice
-// that works from kod: /login is a command of claude's own REPL, and kod
+// that works from thane: /login is a command of claude's own REPL, and thane
 // has none.
 func (p *Provider) notLoggedIn(said, stderrTail string) error {
 	msg := "Claude Code is not logged in"
@@ -345,7 +345,7 @@ func (p *Provider) redact(s string) string {
 	return tokenRE.ReplaceAllString(s, "[REDACTED]")
 }
 
-// cliEvent is one stream-json line. Only the fields kod uses are decoded.
+// cliEvent is one stream-json line. Only the fields thane uses are decoded.
 type cliEvent struct {
 	Type    string `json:"type"`
 	Subtype string `json:"subtype"`
@@ -428,7 +428,7 @@ type run struct {
 func newRun(onEvent func(llm.Event), tools bool) *run {
 	r := &run{onEvent: onEvent, tools: tools}
 	// Call ids get a random part so they stay unique across the session
-	// (kod may later send this history to a provider that requires it).
+	// (thane may later send this history to a provider that requires it).
 	var b [4]byte
 	_, _ = rand.Read(b[:])
 	prefix := hex.EncodeToString(b[:])
@@ -507,7 +507,7 @@ func (r *run) handle(line []byte) error {
 // checkInit verifies that claude really runs as a plain model. If it
 // reports any tool, MCP server or plugin (a future version, or managed
 // settings that force them), the call is stopped before the model runs:
-// those could act outside kod's permission gate. Each of the three lists
+// those could act outside thane's permission gate. Each of the three lists
 // must be present: a missing or null one proves nothing (a future version
 // could rename the field while still loading tools), so it fails closed.
 func (r *run) checkInit(ev *cliEvent) error {
@@ -523,14 +523,14 @@ func (r *run) checkInit(ev *cliEvent) error {
 		}
 	}
 	if len(missing) > 0 {
-		r.abortErr = fmt.Errorf("claude-cli: refusing to run: claude's system/init event has no %s list (missing or null), so kod cannot confirm that claude runs as a plain model without its own tools; this Claude Code version may report its setup differently",
+		r.abortErr = fmt.Errorf("claude-cli: refusing to run: claude's system/init event has no %s list (missing or null), so thane cannot confirm that claude runs as a plain model without its own tools; this Claude Code version may report its setup differently",
 			strings.Join(missing, ", "))
 		return r.abortErr
 	}
 	if len(*ev.Tools)+len(*ev.MCPServers)+len(*ev.Plugins) == 0 {
 		return nil
 	}
-	r.abortErr = fmt.Errorf("claude-cli: refusing to run: claude reported its own tools %v, MCP servers %v, plugins %v; kod needs it as a plain model",
+	r.abortErr = fmt.Errorf("claude-cli: refusing to run: claude reported its own tools %v, MCP servers %v, plugins %v; thane needs it as a plain model",
 		names(*ev.Tools), names(*ev.MCPServers), names(*ev.Plugins))
 	return r.abortErr
 }

@@ -8,12 +8,12 @@ import (
 	"strings"
 	"testing"
 
-	"kod/internal/llm"
-	"kod/internal/session"
+	"thane/internal/llm"
+	"thane/internal/session"
 )
 
-// TestReportFork: -c / -resume of a session held by another live kod
-// process continue it under a new id, and kod says so on stderr.
+// TestReportFork: -c / -resume of a session held by another live thane
+// process continue it under a new id, and thane says so on stderr.
 func TestReportFork(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "sessions")
 	ws := t.TempDir()
@@ -64,7 +64,7 @@ func TestReportFork(t *testing.T) {
 	out.Reset()
 	reportFork(c, &out)
 	got := out.String()
-	want := "session " + id + " is in use by another kod process (pid " + strconv.Itoa(other) + "); continuing in a new session " + c.CurrentID()
+	want := "session " + id + " is in use by another thane process (pid " + strconv.Itoa(other) + "); continuing in a new session " + c.CurrentID()
 	if !strings.Contains(got, want) || c.CurrentID() == id {
 		t.Fatalf("warning %q, want it to contain %q", got, want)
 	}

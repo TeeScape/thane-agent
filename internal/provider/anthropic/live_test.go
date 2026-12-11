@@ -7,21 +7,21 @@ import (
 	"testing"
 	"time"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
 // TestLive makes two tiny real calls (a tool call and its answer). It runs
-// only with KOD_LIVE=1 and ANTHROPIC_API_KEY set; it spends a little quota.
-// KOD_ANTHROPIC_MODEL overrides the model.
+// only with THANE_LIVE=1 and ANTHROPIC_API_KEY set; it spends a little quota.
+// THANE_ANTHROPIC_MODEL overrides the model.
 func TestLive(t *testing.T) {
-	if os.Getenv("KOD_LIVE") != "1" {
-		t.Skip("set KOD_LIVE=1 to run live tests")
+	if os.Getenv("THANE_LIVE") != "1" {
+		t.Skip("set THANE_LIVE=1 to run live tests")
 	}
 	key := os.Getenv("ANTHROPIC_API_KEY")
 	if key == "" {
 		t.Skip("ANTHROPIC_API_KEY is not set")
 	}
-	pr, err := New(llm.ProviderConfig{Name: "anthropic", APIKey: key, Model: os.Getenv("KOD_ANTHROPIC_MODEL"),
+	pr, err := New(llm.ProviderConfig{Name: "anthropic", APIKey: key, Model: os.Getenv("THANE_ANTHROPIC_MODEL"),
 		Extra: map[string]string{"effort": "low"}})
 	if err != nil {
 		t.Fatal(err)

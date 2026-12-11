@@ -1,4 +1,4 @@
-// Package lineedit is the line editor behind kod's prompt: raw terminal
+// Package lineedit is the line editor behind thane's prompt: raw terminal
 // mode through ioctl (no third-party code), UTF-8 editing that understands
 // wide (CJK) characters and Thai combining marks, persistent history,
 // bracketed paste and multi-line input.
@@ -17,7 +17,7 @@ import (
 	"strings"
 	"sync"
 
-	"kod/internal/core"
+	"thane/internal/core"
 )
 
 // Editor reads lines with editing and history. When in and out are not
@@ -72,14 +72,14 @@ func New(in, out *os.File, historyPath string) (*Editor, error) {
 // contain newlines (pastes, continuation lines). It returns
 // core.ErrInterrupt on Ctrl-C and io.EOF on Ctrl-D at an empty line. The
 // terminal is in raw mode only while ReadLine runs, so Ctrl-C still sends
-// SIGINT while kod is busy. The prompt may contain colour escape
+// SIGINT while thane is busy. The prompt may contain colour escape
 // sequences; it should start at the beginning of a line.
 func (e *Editor) ReadLine(prompt string) (string, error) {
 	return e.readLine(prompt, true)
 }
 
 // ReadLineNoHistory is ReadLine for answers that do not belong in the
-// input history, such as kod's approval prompt: the line is not recorded,
+// input history, such as thane's approval prompt: the line is not recorded,
 // and ↑ recalls nothing, so an earlier message cannot be submitted as an
 // answer by accident.
 func (e *Editor) ReadLineNoHistory(prompt string) (string, error) {
@@ -120,7 +120,7 @@ func editLine(prompt string, h *history, useHistory bool, src source, w io.Write
 // Close restores the terminal if it is still in raw mode. Later ReadLine
 // calls return io.EOF.
 //
-// Close may run while ReadLine is still blocked reading (kod's SIGTERM
+// Close may run while ReadLine is still blocked reading (thane's SIGTERM
 // handler calls it, then exits without ReadLine returning). In that case
 // it also switches bracketed paste off and ends the line, which ReadLine
 // would otherwise do on its way out: a terminal left in bracketed-paste
@@ -140,9 +140,9 @@ func (e *Editor) Close() error {
 func (e *Editor) enterRaw() (*ttySource, error) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	// Checked again under the lock: Close (kod's SIGTERM handler) may have
+	// Checked again under the lock: Close (thane's SIGTERM handler) may have
 	// run since readLine looked. Entering raw mode after it would leave the
-	// terminal raw, with bracketed paste on, when kod exits without this
+	// terminal raw, with bracketed paste on, when thane exits without this
 	// ReadLine returning.
 	if e.closed {
 		return nil, io.EOF

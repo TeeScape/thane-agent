@@ -12,9 +12,9 @@ import (
 	"strings"
 	"time"
 
-	"kod/internal/core"
-	"kod/internal/llm"
-	"kod/internal/tools"
+	"thane/internal/core"
+	"thane/internal/llm"
+	"thane/internal/tools"
 )
 
 // DefaultMaxSteps is the number of model calls one Run may make when

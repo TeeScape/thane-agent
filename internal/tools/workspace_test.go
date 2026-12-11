@@ -34,7 +34,7 @@ func TestIsSensitive(t *testing.T) {
 		".env", ".env.local", ".envrc", "prod.tfvars", "terraform.tfstate", "terraform.tfstate.backup",
 		".vault-token", "/u/.cargo/credentials.toml", "/u/.config/gh/hosts.yml", "repo/.git/config",
 		"/u/.config/gcloud/application_default_credentials.json", "/u/.zsh_history", "server.KEY",
-		"/u/.config/kod/config.json", "/Users/u/Library/Keychains/login.keychain-db", "id_ed25519_work",
+		"/u/.config/thane/config.json", "/Users/u/Library/Keychains/login.keychain-db", "id_ed25519_work",
 		// Multi-letter folds (see FoldName).
 		"deploy/.pgpaß", ".ßh/config", "/u/.conﬁg/gh/hosts.yml", ".git/conﬁg", "x.tfﬆate",
 		// Other git configs and the fish shell history.

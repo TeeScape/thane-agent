@@ -12,18 +12,18 @@ import (
 	"testing"
 	"time"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
 // The fake claude is a shell script. It records its arguments (NUL
-// separated), working directory, the environment variables kod sets or
-// removes, and stdin into $KOD_FAKE_DIR, prints $KOD_FAKE_DIR/stream.jsonl,
+// separated), working directory, the environment variables thane sets or
+// removes, and stdin into $THANE_FAKE_DIR, prints $THANE_FAKE_DIR/stream.jsonl,
 // then runs the test's extra shell code.
 const fakeScript = `#!/bin/sh
-d="$KOD_FAKE_DIR"
+d="$THANE_FAKE_DIR"
 printf '%s\0' "$@" > "$d/args"
 pwd -P > "$d/cwd"
-env | grep -E '^(CLAUDE_CODE_DISABLE_(CLAUDE_MDS|AUTO_MEMORY|ATTACHMENTS|NONESSENTIAL_TRAFFIC)|CLAUDE_CODE_MAX_OUTPUT_TOKENS|ENABLE_CLAUDEAI_MCP_SERVERS|ANTHROPIC_API_KEY|KOD_KEEP)=' | sort > "$d/env"
+env | grep -E '^(CLAUDE_CODE_DISABLE_(CLAUDE_MDS|AUTO_MEMORY|ATTACHMENTS|NONESSENTIAL_TRAFFIC)|CLAUDE_CODE_MAX_OUTPUT_TOKENS|ENABLE_CLAUDEAI_MCP_SERVERS|ANTHROPIC_API_KEY|THANE_KEEP)=' | sort > "$d/env"
 cat > "$d/stdin"
 cat "$d/stream.jsonl"
 `
@@ -46,7 +46,7 @@ func newFake(t *testing.T, stream []string, extra string) *fake {
 	if err := os.WriteFile(filepath.Join(dir, "stream.jsonl"), []byte(strings.Join(stream, "\n")+"\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("KOD_FAKE_DIR", dir)
+	t.Setenv("THANE_FAKE_DIR", dir)
 	return &fake{dir: dir, bin: bin}
 }
 
@@ -72,7 +72,7 @@ func (f *fake) read(t *testing.T, name string) string {
 // Recorded-style stream-json lines (shapes as printed by Claude Code
 // 2.1.143 with --verbose --include-partial-messages).
 
-const initLine = `{"type":"system","subtype":"init","cwd":"/private/var/folders/xy/T/kod-claude-1","session_id":"9f1c","tools":[],"mcp_servers":[],"model":"claude-opus-4-7[1m]","permissionMode":"default","slash_commands":[],"apiKeySource":"none","claude_code_version":"2.1.143","output_style":"default","agents":["claude","Explore","general-purpose","Plan","statusline-setup"],"skills":["update-config","debug","simplify","batch","fewer-permission-prompts","loop","claude-api"],"plugins":[],"analytics_disabled":true,"uuid":"0b1d","fast_mode_state":"off"}`
+const initLine = `{"type":"system","subtype":"init","cwd":"/private/var/folders/xy/T/thane-claude-1","session_id":"9f1c","tools":[],"mcp_servers":[],"model":"claude-opus-4-7[1m]","permissionMode":"default","slash_commands":[],"apiKeySource":"none","claude_code_version":"2.1.143","output_style":"default","agents":["claude","Explore","general-purpose","Plan","statusline-setup"],"skills":["update-config","debug","simplify","batch","fewer-permission-prompts","loop","claude-api"],"plugins":[],"analytics_disabled":true,"uuid":"0b1d","fast_mode_state":"off"}`
 
 const statusLine = `{"type":"system","subtype":"status","status":"requesting","uuid":"7a2e","session_id":"9f1c"}`
 
@@ -139,12 +139,12 @@ func (r *recorder) of(t llm.EventType) []llm.Event {
 func TestStreamText(t *testing.T) {
 	f := newFake(t, replyStream("Hel", "lo ", "world"), "")
 	t.Setenv("ANTHROPIC_API_KEY", "sk-ant-test-0123456789")
-	t.Setenv("KOD_KEEP", "1")
+	t.Setenv("THANE_KEEP", "1")
 	t.Setenv("CLAUDE_CODE_DISABLE_CLAUDE_MDS", "0") // must be overridden
 	p := f.provider(t, "", 0)
 	var rec recorder
 	resp, err := p.Stream(context.Background(), llm.Request{
-		System:   "You are kod.",
+		System:   "You are thane.",
 		Messages: []llm.Message{llm.UserText("hi")},
 	}, rec.on)
 	if err != nil {
@@ -176,12 +176,12 @@ func TestStreamText(t *testing.T) {
 		t.Fatalf("args %q", args)
 	}
 	sys := args[len(wantArgs)]
-	if !strings.HasPrefix(sys, "--system-prompt=You are kod.\n\n# Conversation format") || strings.Contains(sys, "tool_call") {
+	if !strings.HasPrefix(sys, "--system-prompt=You are thane.\n\n# Conversation format") || strings.Contains(sys, "tool_call") {
 		t.Errorf("system prompt arg %q", sys)
 	}
 
 	wantEnv := "CLAUDE_CODE_DISABLE_ATTACHMENTS=1\nCLAUDE_CODE_DISABLE_AUTO_MEMORY=1\nCLAUDE_CODE_DISABLE_CLAUDE_MDS=1\n" +
-		"CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1\nENABLE_CLAUDEAI_MCP_SERVERS=false\nKOD_KEEP=1\n"
+		"CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1\nENABLE_CLAUDEAI_MCP_SERVERS=false\nTHANE_KEEP=1\n"
 	if got := f.read(t, "env"); got != wantEnv {
 		t.Errorf("env:\n%s\nwant:\n%s", got, wantEnv)
 	}
@@ -189,8 +189,8 @@ func TestStreamText(t *testing.T) {
 		t.Errorf("stdin %q", got)
 	}
 	cwd := strings.TrimSpace(f.read(t, "cwd"))
-	if !strings.Contains(filepath.Base(cwd), "kod-claude-") {
-		t.Errorf("cwd %q is not a kod temp dir", cwd)
+	if !strings.Contains(filepath.Base(cwd), "thane-claude-") {
+		t.Errorf("cwd %q is not a thane temp dir", cwd)
 	}
 	if _, err := os.Stat(cwd); !errors.Is(err, os.ErrNotExist) {
 		t.Errorf("temp dir %q not removed: %v", cwd, err)
@@ -414,7 +414,7 @@ func TestStreamErrors(t *testing.T) {
 		`{"type":"result","subtype":"success","is_error":true,"api_error_status":529,"num_turns":1,"result":"API Error: 529 Overloaded","session_id":"9f1c","total_cost_usd":0,"usage":{"input_tokens":0,"output_tokens":0},"uuid":"r"}`}
 	execErr := []string{initLine,
 		`{"type":"result","subtype":"error_during_execution","is_error":true,"num_turns":1,"stop_reason":null,"session_id":"9f1c","total_cost_usd":0,"usage":{"input_tokens":0,"output_tokens":0},"errors":["[ede_diagnostic] result_type=user","boom",{"code":"x"}],"uuid":"r"}`}
-	// G5: kod has no /login command, so the error must say where to log in.
+	// G5: thane has no /login command, so the error must say where to log in.
 	loginAdvice := []string{"claude-code: Claude Code is not logged in (claude said: Not logged in · Please run /login)",
 		"Run `claude` in a terminal and type /login there (or run `claude auth login`)", "switch to another provider with /provider"}
 	tests := []struct {

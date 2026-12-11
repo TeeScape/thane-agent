@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
 func TestConvertMessages(t *testing.T) {

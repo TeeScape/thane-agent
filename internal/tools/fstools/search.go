@@ -13,8 +13,8 @@ import (
 	"sort"
 	"strings"
 
-	"kod/internal/llm"
-	"kod/internal/tools"
+	"thane/internal/llm"
+	"thane/internal/tools"
 )
 
 const (

@@ -10,11 +10,11 @@ import (
 	"strings"
 	"testing"
 
-	"kod/internal/agent"
-	"kod/internal/config"
-	"kod/internal/provider/ollama"
-	"kod/internal/tools"
-	"kod/internal/ui"
+	"thane/internal/agent"
+	"thane/internal/config"
+	"thane/internal/provider/ollama"
+	"thane/internal/tools"
+	"thane/internal/ui"
 )
 
 // F3: an ollama entry without context_window gives the agent the window
@@ -38,12 +38,12 @@ func TestOnceExitCode(t *testing.T) {
 	if code := onceExitCode(ctx, fmt.Errorf("agent: %w", agent.ErrStepLimit), true, &buf); code != 3 {
 		t.Fatalf("step limit: code %d", code)
 	}
-	if s := buf.String(); !strings.Contains(s, "raise -max-steps") || !strings.Contains(s, `kod -c -p "continue"`) || strings.Contains(s, "send a message") {
+	if s := buf.String(); !strings.Contains(s, "raise -max-steps") || !strings.Contains(s, `thane -c -p "continue"`) || strings.Contains(s, "send a message") {
 		t.Errorf("hint %q", s)
 	}
 	buf.Reset()
 	onceExitCode(ctx, agent.ErrStepLimit, false, &buf)
-	if strings.Contains(buf.String(), "kod -c") {
+	if strings.Contains(buf.String(), "thane -c") {
 		t.Errorf("suggests -c without a saved session: %q", buf.String())
 	}
 	if code := onceExitCode(ctx, nil, true, &buf); code != exitOK {
@@ -106,14 +106,14 @@ func mkdirs(t *testing.T, dirs ...string) {
 	}
 }
 
-// A2/D3: kod's config and data directories become sensitive for the file
+// A2/D3: thane's config and data directories become sensitive for the file
 // tools, also when they are reached through the workspace.
-func TestProtectKodDirs(t *testing.T) {
+func TestProtectThaneDirs(t *testing.T) {
 	tmp := realTemp(t)
 	home := filepath.Join(tmp, "home")
 	project := filepath.Join(home, "proj")
-	cfgDir := filepath.Join(tmp, "dotfiles", "kodcfg") // a non-standard place (-config / KOD_CONFIG)
-	data := filepath.Join(home, "xdg-data", "kod")     // not created yet
+	cfgDir := filepath.Join(tmp, "dotfiles", "thanecfg") // a non-standard place (-config / THANE_CONFIG)
+	data := filepath.Join(home, "xdg-data", "thane")     // not created yet
 	mkdirs(t, project, cfgDir)
 	cfgPath := filepath.Join(cfgDir, "config.json")
 
@@ -121,7 +121,7 @@ func TestProtectKodDirs(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if w := protectKodDirs(ws, home, cfgPath, data, filepath.Join(data, "history")); len(w) != 0 {
+	if w := protectThaneDirs(ws, home, cfgPath, data, filepath.Join(data, "history")); len(w) != 0 {
 		t.Errorf("warnings for an ordinary project: %q", w)
 	}
 	for _, p := range []string{cfgPath, filepath.Join(data, "history"), filepath.Join(data, "sessions", "abc.json")} {
@@ -139,25 +139,25 @@ func TestProtectKodDirs(t *testing.T) {
 	if ws, err = tools.NewWorkspace(home); err != nil {
 		t.Fatal(err)
 	}
-	w := protectKodDirs(ws, home, cfgPath, data, filepath.Join(data, "history"))
+	w := protectThaneDirs(ws, home, cfgPath, data, filepath.Join(data, "history"))
 	if len(w) != 1 || !strings.Contains(w[0], "home directory") {
 		t.Errorf("home workspace warnings %q", w)
 	}
 
-	// An extra directory that holds kod's data: warned, and protected.
+	// An extra directory that holds thane's data: warned, and protected.
 	mkdirs(t, filepath.Join(home, "xdg-data"))
 	if ws, err = tools.NewWorkspace(project, filepath.Join(home, "xdg-data")); err != nil {
 		t.Fatal(err)
 	}
-	w = protectKodDirs(ws, home, cfgPath, data, "")
-	if len(w) != 1 || !strings.Contains(w[0], "contains kod's own files") {
+	w = protectThaneDirs(ws, home, cfgPath, data, "")
+	if len(w) != 1 || !strings.Contains(w[0], "contains thane's own files") {
 		t.Errorf("-add-dir warnings %q", w)
 	}
 }
 
-// A config file inside the workspace (-config ./kod.json) must not turn the
+// A config file inside the workspace (-config ./thane.json) must not turn the
 // whole workspace into secrets; it is reported instead.
-func TestProtectKodDirsConfigInWorkspace(t *testing.T) {
+func TestProtectThaneDirsConfigInWorkspace(t *testing.T) {
 	tmp := realTemp(t)
 	project := filepath.Join(tmp, "proj2")
 	mkdirs(t, project)
@@ -165,14 +165,14 @@ func TestProtectKodDirsConfigInWorkspace(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	w := protectKodDirs(ws, "", filepath.Join(project, "kod.json"), filepath.Join(tmp, "data2", "kod"), "")
+	w := protectThaneDirs(ws, "", filepath.Join(project, "thane.json"), filepath.Join(tmp, "data2", "thane"), "")
 	if tools.IsSensitive(filepath.Join(project, "main.go")) {
 		t.Fatal("the whole workspace was made sensitive")
 	}
 	if len(w) != 1 || !strings.Contains(w[0], "config file") || !strings.Contains(w[0], "inside the workspace") {
 		t.Errorf("warnings %q", w)
 	}
-	if !tools.IsSensitive(filepath.Join(tmp, "data2", "kod", "sessions", "x.json")) {
+	if !tools.IsSensitive(filepath.Join(tmp, "data2", "thane", "sessions", "x.json")) {
 		t.Error("data dir not protected")
 	}
 }

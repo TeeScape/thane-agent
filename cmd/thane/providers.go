@@ -3,13 +3,13 @@ package main
 import (
 	"fmt"
 
-	"kod/internal/config"
-	"kod/internal/llm"
-	"kod/internal/provider/anthropic"
-	"kod/internal/provider/claudecli"
-	"kod/internal/provider/gemini"
-	"kod/internal/provider/ollama"
-	"kod/internal/provider/openai"
+	"thane/internal/config"
+	"thane/internal/llm"
+	"thane/internal/provider/anthropic"
+	"thane/internal/provider/claudecli"
+	"thane/internal/provider/gemini"
+	"thane/internal/provider/ollama"
+	"thane/internal/provider/openai"
 )
 
 // constructors maps a provider entry's "type" to its adapter. This is the

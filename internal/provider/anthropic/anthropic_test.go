@@ -17,7 +17,7 @@ import (
 	"testing"
 	"time"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
 const testKey = "sk-ant-test-0123456789abcdef"

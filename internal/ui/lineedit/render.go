@@ -77,7 +77,7 @@ func (p *painter) rune(r rune) {
 	}
 }
 
-// prompt draws the prompt. It comes from kod itself, so its escape
+// prompt draws the prompt. It comes from thane itself, so its escape
 // sequences (colours) are passed through; they take no columns.
 func (p *painter) prompt(s string) {
 	for i := 0; i < len(s); {

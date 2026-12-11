@@ -7,22 +7,22 @@ import (
 	"testing"
 	"time"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
-// TestLiveToolRoundTrip talks to a real Ollama server (KOD_LIVE=1).
-// OLLAMA_HOST and KOD_OLLAMA_MODEL override the server and model
+// TestLiveToolRoundTrip talks to a real Ollama server (THANE_LIVE=1).
+// OLLAMA_HOST and THANE_OLLAMA_MODEL override the server and model
 // (defaults: 127.0.0.1:11434, qwen2.5:3b). CPU inference is slow, so the
 // prompts are tiny and the timeout generous.
 func TestLiveToolRoundTrip(t *testing.T) {
-	if os.Getenv("KOD_LIVE") != "1" {
-		t.Skip("set KOD_LIVE=1 to run against a local Ollama")
+	if os.Getenv("THANE_LIVE") != "1" {
+		t.Skip("set THANE_LIVE=1 to run against a local Ollama")
 	}
 	base := os.Getenv("OLLAMA_HOST")
 	if base != "" && !strings.Contains(base, "://") {
 		base = "http://" + base
 	}
-	model := os.Getenv("KOD_OLLAMA_MODEL")
+	model := os.Getenv("THANE_OLLAMA_MODEL")
 	if model == "" {
 		model = "qwen2.5:3b"
 	}
@@ -82,8 +82,8 @@ func TestLiveToolRoundTrip(t *testing.T) {
 // TestLiveAutoPick lists the models of a real server and checks that an
 // empty model resolves to one of them (no inference).
 func TestLiveAutoPick(t *testing.T) {
-	if os.Getenv("KOD_LIVE") != "1" {
-		t.Skip("set KOD_LIVE=1 to run against a local Ollama")
+	if os.Getenv("THANE_LIVE") != "1" {
+		t.Skip("set THANE_LIVE=1 to run against a local Ollama")
 	}
 	base := os.Getenv("OLLAMA_HOST")
 	if base != "" && !strings.Contains(base, "://") {

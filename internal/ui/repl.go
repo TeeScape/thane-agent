@@ -10,8 +10,8 @@ import (
 	"strings"
 	"sync"
 
-	"kod/internal/core"
-	"kod/internal/llm"
+	"thane/internal/core"
+	"thane/internal/llm"
 )
 
 // repl is the state of one interactive session.
@@ -120,14 +120,14 @@ func (r *repl) fail(msg string) {
 	}
 }
 
-// banner prints "kod <ver> · <provider>/<model> · mode <m> · <workspace>".
+// banner prints "thane <ver> · <provider>/<model> · mode <m> · <workspace>".
 func (r *repl) banner() {
 	ver := r.o.Version
 	if ver == "" {
 		ver = "dev"
 	}
 	parts := []string{
-		r.st.bold("kod") + " " + clean(ver),
+		r.st.bold("thane") + " " + clean(ver),
 		providerLabel(r.eng.Provider()),
 		"mode " + clean(string(r.eng.Mode())),
 	}
@@ -201,7 +201,7 @@ func RunOnce(ctx context.Context, o Options, prompt string) error {
 
 // interrupter routes Ctrl-C (SIGINT) to the request that is running: it
 // cancels that request's context only, never the parent. When nothing runs
-// the signal is ignored, so Ctrl-C never kills kod (the line editor turns
+// the signal is ignored, so Ctrl-C never kills thane (the line editor turns
 // Ctrl-C at the prompt into core.ErrInterrupt itself).
 type interrupter struct {
 	mu     sync.Mutex
@@ -265,8 +265,8 @@ func (i *interrupter) run(ctx context.Context, f func(context.Context) error) er
 }
 
 // osInterrupts delivers SIGINT. While it is registered the default action
-// (terminating kod) is disabled; Ctrl-\ (SIGQUIT) still ends kod, through
-// cmd/kod's clean shutdown (running commands are stopped, the terminal is
+// (terminating thane) is disabled; Ctrl-\ (SIGQUIT) still ends thane, through
+// cmd/thane's clean shutdown (running commands are stopped, the terminal is
 // restored).
 func osInterrupts() (<-chan os.Signal, func()) {
 	ch := make(chan os.Signal, 1)

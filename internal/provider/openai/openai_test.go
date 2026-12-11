@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
 const testKey = "sk-test-0123456789abcdef"
@@ -538,13 +538,13 @@ func TestSetModelConcurrent(t *testing.T) {
 }
 
 // TestLiveCompatible talks to a real OpenAI-compatible server: by default
-// the local Ollama's /v1 endpoint (no key, no cost). KOD_OPENAI_BASE,
-// KOD_OPENAI_MODEL and OPENAI_API_KEY override it.
+// the local Ollama's /v1 endpoint (no key, no cost). THANE_OPENAI_BASE,
+// THANE_OPENAI_MODEL and OPENAI_API_KEY override it.
 func TestLiveCompatible(t *testing.T) {
-	if os.Getenv("KOD_LIVE") != "1" {
-		t.Skip("set KOD_LIVE=1 to run live tests")
+	if os.Getenv("THANE_LIVE") != "1" {
+		t.Skip("set THANE_LIVE=1 to run live tests")
 	}
-	base, model, key := os.Getenv("KOD_OPENAI_BASE"), os.Getenv("KOD_OPENAI_MODEL"), ""
+	base, model, key := os.Getenv("THANE_OPENAI_BASE"), os.Getenv("THANE_OPENAI_MODEL"), ""
 	if base == "" {
 		base, model = "http://127.0.0.1:11434/v1", "qwen2.5:3b"
 	} else {
@@ -575,7 +575,7 @@ func TestLiveCompatible(t *testing.T) {
 	// Round trip: send the result back and expect a text answer.
 	req.Messages = append(req.Messages, resp.Message, llm.Message{Role: llm.RoleUser, Blocks: []llm.Block{{
 		Type: llm.BlockToolResult, ToolCallID: calls[0].ToolCallID, ToolName: calls[0].ToolName,
-		ToolOutput: "module kod\n\ngo 1.23\n"}}})
+		ToolOutput: "module thane\n\ngo 1.23\n"}}})
 	req.Tools = nil
 	resp, err = p.Stream(ctx, req, nil)
 	if err != nil {
@@ -718,7 +718,7 @@ func TestReasoningFieldNotEchoed(t *testing.T) {
 	}
 }
 
-// A hostile or broken server cannot make kod accumulate unbounded text,
+// A hostile or broken server cannot make thane accumulate unbounded text,
 // reasoning, tool arguments or blocks (finding E3).
 func TestAssemblerSizeLimit(t *testing.T) {
 	big := strings.Repeat("x", 4096)
@@ -776,7 +776,7 @@ func TestAssemblerSizeLimit(t *testing.T) {
 }
 
 // Through the provider, passing the limit ends the stream with an
-// APIError instead of growing until the OS kills kod. (The limit is lowered
+// APIError instead of growing until the OS kills thane. (The limit is lowered
 // from 64 MiB so the test stays fast under -race.)
 func TestStreamTooLarge(t *testing.T) {
 	piece := `data: {"choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"id":"c","function":{"name":"x","arguments":"` +

@@ -11,7 +11,7 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
 // maxResponseBytes bounds the text, thinking and tool input one response
@@ -205,7 +205,7 @@ func (s *stream) start(e streamEvent) error {
 		p.input = cb.Input
 		s.emit(llm.Event{Type: llm.EventToolCallStart, ToolName: p.name, ToolCallID: p.id})
 	default:
-		// server_tool_use, fallback and other types kod does not use: the
+		// server_tool_use, fallback and other types thane does not use: the
 		// block is tracked so its deltas are recognised and skipped.
 	}
 	s.parts = append(s.parts, p)
@@ -329,14 +329,14 @@ func (s *stream) response() *llm.Response {
 	if calls > 0 {
 		stop = llm.StopToolUse
 	} else if stop == llm.StopToolUse {
-		stop = llm.StopOther // only server-side tools ran: nothing for kod to do
+		stop = llm.StopOther // only server-side tools ran: nothing for thane to do
 	}
 	u := s.usage
 	return &llm.Response{
 		Message:    msg,
 		StopReason: stop,
 		Usage: llm.Usage{
-			// kod's convention (shared by every adapter): InputTokens is
+			// thane's convention (shared by every adapter): InputTokens is
 			// the whole prompt. The API reports input_tokens without the
 			// cached parts, so they are added back here; CacheReadTokens and
 			// CacheWriteTokens are the parts of it read from / written to
@@ -374,7 +374,7 @@ func newCallID() string {
 	var b [12]byte
 	if _, err := rand.Read(b[:]); err != nil {
 		// Not expected on supported systems; a counter keeps ids distinct.
-		return "call_kod" + strconv.FormatUint(callSeq.Add(1), 10)
+		return "call_thane" + strconv.FormatUint(callSeq.Add(1), 10)
 	}
 	return "call_" + hex.EncodeToString(b[:])
 }

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
 // normJSON re-encodes JSON so two documents compare equal regardless of key
@@ -280,12 +280,12 @@ func decodeBody(t *testing.T, body []byte) decoded {
 }
 
 func TestBuildRequestBasics(t *testing.T) {
-	req := llm.Request{System: "You are <kod> & friends", Messages: history3(), Tools: tools3()}
+	req := llm.Request{System: "You are <thane> & friends", Messages: history3(), Tools: tools3()}
 	b, err := buildRequest("claude-opus-5-5", 64000, options{}, req, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(b.body), "<kod> & friends") {
+	if !strings.Contains(string(b.body), "<thane> & friends") {
 		t.Errorf("HTML characters were escaped: %s", b.body)
 	}
 	d := decodeBody(t, b.body)

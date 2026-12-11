@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"kod/internal/tools"
+	"thane/internal/tools"
 )
 
 func mode(t *testing.T, p string) os.FileMode {
@@ -33,7 +33,7 @@ func TestWriteCreate(t *testing.T) {
 	if m := mode(t, filepath.Join(e.root, "a/b/new.txt")); m != 0o644 {
 		t.Fatalf("mode %v", m)
 	}
-	// kod wrote it, so it may overwrite it without reading.
+	// thane wrote it, so it may overwrite it without reading.
 	e.ok("write_file", args{"path": "a/b/new.txt", "content": "v2\n"})
 	if got := e.get("a/b/new.txt"); got != "v2\n" {
 		t.Fatalf("content %q", got)
@@ -42,7 +42,7 @@ func TestWriteCreate(t *testing.T) {
 	e.ok("write_file", args{"path": "empty.txt", "content": ""})
 	entries, _ := os.ReadDir(filepath.Join(e.root, "a/b"))
 	for _, en := range entries {
-		if strings.HasPrefix(en.Name(), ".kod-") {
+		if strings.HasPrefix(en.Name(), ".thane-") {
 			t.Fatalf("temp file left: %s", en.Name())
 		}
 	}
@@ -227,7 +227,7 @@ func TestEditBasics(t *testing.T) {
 	if got := e.get("a.go"); got != "package a\n\nfunc A() int {\n\treturn 2\n}\n" {
 		t.Fatalf("content %q", got)
 	}
-	// kod wrote the last version: a second edit needs no new read.
+	// thane wrote the last version: a second edit needs no new read.
 	e.ok("edit_file", args{"path": "a.go", "old_string": "A()", "new_string": "B()"})
 	contains(t, e.get("a.go"), "func B() int")
 }

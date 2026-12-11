@@ -10,7 +10,7 @@ import (
 )
 
 func TestHistoryRoundTrip(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "kod", "nested", "history")
+	path := filepath.Join(t.TempDir(), "thane", "nested", "history")
 	h, err := loadHistory(path)
 	if err != nil {
 		t.Fatal(err)

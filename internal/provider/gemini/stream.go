@@ -7,7 +7,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
 // chunk is one SSE data payload: a GenerateContentResponse, or an error.

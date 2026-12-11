@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// Answers read without history (kod's approval prompt) are neither
+// Answers read without history (thane's approval prompt) are neither
 // recorded nor able to recall earlier entries; ordinary lines still are.
 func TestEditLineNoHistory(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "history")
@@ -85,7 +85,7 @@ func TestReadLineNoHistoryPlain(t *testing.T) {
 	}
 }
 
-// Close while ReadLine is blocked in raw mode (kod's SIGTERM handler)
+// Close while ReadLine is blocked in raw mode (thane's SIGTERM handler)
 // switches bracketed paste off, since ReadLine never gets to; otherwise it
 // writes nothing.
 func TestCloseTurnsBracketedPasteOff(t *testing.T) {
@@ -135,7 +135,7 @@ func TestCloseTurnsBracketedPasteOff(t *testing.T) {
 
 // Close that runs after ReadLine checked for it but before raw mode starts
 // must win: enterRaw re-checks under the lock, so the terminal is never put
-// into raw mode (and bracketed paste) after kod's SIGTERM handler restored it.
+// into raw mode (and bracketed paste) after thane's SIGTERM handler restored it.
 func TestEnterRawAfterClose(t *testing.T) {
 	in, inW, err := os.Pipe()
 	if err != nil {

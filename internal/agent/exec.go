@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"strings"
 
-	"kod/internal/core"
-	"kod/internal/llm"
-	"kod/internal/tools"
+	"thane/internal/core"
+	"thane/internal/llm"
+	"thane/internal/tools"
 )
 
 // Texts sent back to the model in place of a tool's output.

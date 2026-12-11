@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
 func TestParseTextToolCalls(t *testing.T) {

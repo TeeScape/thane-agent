@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"time"
 
-	"kod/internal/llm"
-	"kod/internal/tools"
+	"thane/internal/llm"
+	"thane/internal/tools"
 )
 
 // Mode is the permission mode: which tool risks run without asking.

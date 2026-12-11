@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"kod/internal/tools"
+	"thane/internal/tools"
 )
 
 // Names that case-insensitive file systems open as a secret (default APFS
@@ -115,16 +115,16 @@ func TestSensitiveExtendedNames(t *testing.T) {
 	notContains(t, e.ok("glob", args{"pattern": "*", "path": ".git"}), "config")
 }
 
-// Directories registered with tools.AddSensitiveDir (kod's own config and
+// Directories registered with tools.AddSensitiveDir (thane's own config and
 // data) are secret wherever the file tools meet them.
 func TestAddSensitiveDirAppliesToFileTools(t *testing.T) {
 	e := newEnv(t)
-	e.put("kodhome/config.json", `{"api_key":"sk-TOPSECRET"}`+"\n")
-	e.put("kodhome/sessions/a.json", "TOPSECRET transcript\n")
+	e.put("thanehome/config.json", `{"api_key":"sk-TOPSECRET"}`+"\n")
+	e.put("thanehome/sessions/a.json", "TOPSECRET transcript\n")
 	e.put("main.go", "package main // TOPSECRET? no\n")
-	tools.AddSensitiveDir(filepath.Join(e.root, "kodhome"))
+	tools.AddSensitiveDir(filepath.Join(e.root, "thanehome"))
 
-	for _, p := range []string{"kodhome/config.json", "kodhome", filepath.Join(e.root, "kodhome", "sessions", "a.json")} {
+	for _, p := range []string{"thanehome/config.json", "thanehome", filepath.Join(e.root, "thanehome", "sessions", "a.json")} {
 		if tg, err := e.st.resolve(p); err != nil || !tg.sensitive {
 			t.Errorf("%s: sensitive=%v err=%v", p, tg.sensitive, err)
 		}
@@ -134,16 +134,16 @@ func TestAddSensitiveDirAppliesToFileTools(t *testing.T) {
 	notContains(t, got, "transcript")
 	contains(t, got, "main.go:1:")
 	contains(t, got, "may hold secrets")
-	notContains(t, e.ok("list_dir", args{}), "kodhome")
-	notContains(t, e.ok("glob", args{"pattern": "**/*.json"}), "kodhome")
+	notContains(t, e.ok("list_dir", args{}), "thanehome")
+	notContains(t, e.ok("glob", args{"pattern": "**/*.json"}), "thanehome")
 
 	// Naming it directly asks, and then shows its ordinary files: the
 	// absolute check does not hide everything below an approved base.
-	if pv := e.mustPreview("list_dir", args{"path": "kodhome"}); !pv.Sensitive {
-		t.Errorf("list kodhome: %+v", pv)
+	if pv := e.mustPreview("list_dir", args{"path": "thanehome"}); !pv.Sensitive {
+		t.Errorf("list thanehome: %+v", pv)
 	}
-	contains(t, e.ok("list_dir", args{"path": "kodhome"}), "config.json")
-	contains(t, e.ok("grep", args{"pattern": "transcript", "path": "kodhome"}), "kodhome/sessions/a.json:1:")
+	contains(t, e.ok("list_dir", args{"path": "thanehome"}), "config.json")
+	contains(t, e.ok("grep", args{"pattern": "transcript", "path": "thanehome"}), "thanehome/sessions/a.json:1:")
 }
 
 // A walk started inside a directory whose secret pattern spans two
@@ -234,13 +234,13 @@ func TestSensitiveMultiRuneFolds(t *testing.T) {
 	e.put(".config/gh/hosts.yml", "oauth_token: TOPSECRET-GH\n")
 	e.put(".config/gcloud/adc.json", `{"refresh_token":"TOPSECRET-GC"}`+"\n")
 	e.put(".config/app/settings.json", `{"theme":"TOPSECRET-ok"}`+"\n")
-	tools.AddSensitiveDir(filepath.Join(e.root, "kodstate"))
+	tools.AddSensitiveDir(filepath.Join(e.root, "thanestate"))
 	for _, p := range []string{
 		".ßh/config", ".ẞH/authorized_keys", ".ßh",
-		".conﬁg/gh/hosts.yml", ".conﬁg/gcloud/adc.json", ".conﬁg/kod/config.json",
+		".conﬁg/gh/hosts.yml", ".conﬁg/gcloud/adc.json", ".conﬁg/thane/config.json",
 		".git/conﬁg", "infra/terraform.tfﬆate", "infra/prod.tfﬆate.backup",
 		"app.keyﬅore", ".bash_hiﬆory", ".paßword-store/a.gpg", ".htpaßwd",
-		"kodﬆate/history",
+		"thaneﬆate/history",
 	} {
 		tg, err := e.st.resolve(p)
 		if err != nil {

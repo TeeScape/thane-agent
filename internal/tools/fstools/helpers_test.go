@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"kod/internal/tools"
+	"thane/internal/tools"
 )
 
 // env is a workspace in a temp dir with the file tools bound to it.

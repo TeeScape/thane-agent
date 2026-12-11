@@ -33,7 +33,7 @@ import (
 	"sync"
 	"time"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
 // DefaultModel is used when the config names no model. OpenAI's models page

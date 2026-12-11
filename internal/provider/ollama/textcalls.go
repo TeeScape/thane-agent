@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"strings"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
 // Small local models sometimes write a tool call as text instead of using

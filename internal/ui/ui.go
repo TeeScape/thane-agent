@@ -1,8 +1,8 @@
-// Package ui is kod's terminal front end: the interactive REPL and its
+// Package ui is thane's terminal front end: the interactive REPL and its
 // slash commands, the streaming printer (a core.Observer), the approval
 // prompt (a core.Approver) and the one-shot -p mode.
 //
-// Everything printed that comes from outside kod (model text, tool output,
+// Everything printed that comes from outside thane (model text, tool output,
 // file contents shown in diffs, error messages, model and session names)
 // goes through clean first, so it cannot drive the terminal with escape
 // sequences. Colour is plain ANSI SGR, used only when Options.Color is set
@@ -13,9 +13,9 @@ import (
 	"io"
 	"os"
 
-	"kod/internal/core"
-	"kod/internal/llm"
-	"kod/internal/tools"
+	"thane/internal/core"
+	"thane/internal/llm"
+	"thane/internal/tools"
 )
 
 // Options configures the REPL, the one-shot mode, the printer and the

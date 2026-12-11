@@ -7,9 +7,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"kod/internal/core"
-	"kod/internal/llm"
-	"kod/internal/tools"
+	"thane/internal/core"
+	"thane/internal/llm"
+	"thane/internal/tools"
 )
 
 // Texts of a compacted history.
@@ -30,7 +30,7 @@ func continueText(request string) string {
 	return continueAfterCompaction + requestAfterCompaction + tools.Truncate(request, clipText)
 }
 
-const compactSystem = "You summarize coding sessions between a user and kod, a terminal coding agent, " +
+const compactSystem = "You summarize coding sessions between a user and thane, a terminal coding agent, " +
 	"so that the work can continue from your summary alone. Output only the summary."
 
 // Caps used when rendering the history for the summarizer, in bytes.

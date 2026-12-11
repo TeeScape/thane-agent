@@ -14,8 +14,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"kod/internal/llm"
-	"kod/internal/tools"
+	"thane/internal/llm"
+	"thane/internal/tools"
 )
 
 const (
@@ -141,7 +141,7 @@ func (t *bashTool) Preview(ctx context.Context, raw json.RawMessage) (tools.Prev
 	if label, reason := assess(in.Command, t.ws); label != "" {
 		p.Sensitive = true
 		p.Summary = label + ": " + p.Summary
-		p.Detail += "\n# kod: " + reason
+		p.Detail += "\n# thane: " + reason
 	}
 	return p, nil
 }

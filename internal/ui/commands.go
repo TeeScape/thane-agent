@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"kod/internal/core"
-	"kod/internal/llm"
+	"thane/internal/core"
+	"thane/internal/llm"
 )
 
 // helpText lists the slash commands for /help.
@@ -282,13 +282,13 @@ func (r *repl) cmdResume(args []string) {
 	}
 	r.eng.LoadHistory(h)
 	r.say(fmt.Sprintf("resumed %s (%d messages)", clean(r.o.Sessions.CurrentID()), len(h)))
-	// A session another live kod process holds is continued under a new id
+	// A session another live thane process holds is continued under a new id
 	// (internal/session's lock), so neither overwrites the other: say so.
 	if f, ok := r.o.Sessions.(sessionForker); ok {
 		if from, pid, forked := f.ForkedFrom(); forked {
-			owner := "another kod process"
+			owner := "another thane process"
 			if pid > 0 {
-				owner = fmt.Sprintf("another kod process (pid %d)", pid)
+				owner = fmt.Sprintf("another thane process (pid %d)", pid)
 			}
 			r.say(r.st.dim(fmt.Sprintf("session %s is in use by %s; continuing in a new session %s",
 				clean(from), owner, clean(r.o.Sessions.CurrentID()))))

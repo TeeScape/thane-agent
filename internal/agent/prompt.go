@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"kod/internal/tools"
+	"thane/internal/tools"
 )
 
 // MaxInstructionChars caps each instruction file included in the system
@@ -20,9 +20,9 @@ const MaxInstructionChars = 20000
 
 // projectInstructionFiles are looked up in the workspace root; the first
 // usable one wins.
-var projectInstructionFiles = []string{"AGENTS.md", "KOD.md", "CLAUDE.md"}
+var projectInstructionFiles = []string{"AGENTS.md", "THANE.md", "CLAUDE.md"}
 
-const promptIntro = `You are kod, a coding agent running in the user's terminal. You help with software engineering tasks: reading and explaining code, fixing bugs, adding features, refactoring, running builds and tests. You act through the tools listed below. Every tool call passes the user's permission gate: some run directly, others ask the user first. If a call is denied, read the reason and any feedback from the user and adjust; do not repeat the same call.`
+const promptIntro = `You are thane, a coding agent running in the user's terminal. You help with software engineering tasks: reading and explaining code, fixing bugs, adding features, refactoring, running builds and tests. You act through the tools listed below. Every tool call passes the user's permission gate: some run directly, others ask the user first. If a call is denied, read the reason and any feedback from the user and adjust; do not repeat the same call.`
 
 const promptGuidelines = `# How to work
 - Read a file before editing it; never guess its content.
@@ -35,9 +35,9 @@ const promptGuidelines = `# How to work
 - Answer in the user's language. Be concise.
 `
 
-// SystemPrompt builds the system prompt: who kod is, the environment, how
+// SystemPrompt builds the system prompt: who thane is, the environment, how
 // to work, the available tools, then instructions from the workspace root
-// (AGENTS.md, else KOD.md, else CLAUDE.md) and the user's global
+// (AGENTS.md, else THANE.md, else CLAUDE.md) and the user's global
 // AGENTS.md. ws may be nil.
 func SystemPrompt(ws *tools.Workspace, toolNames []string, now time.Time) string {
 	s, _ := buildSystemPrompt(ws, toolNames, now)
@@ -133,8 +133,8 @@ func projectInstructions(ws *tools.Workspace) (name, text string, ok bool, skipp
 	return "", "", false, skipped
 }
 
-// globalInstructions reads the user's AGENTS.md from the kod config
-// directory ($XDG_CONFIG_HOME/kod, else ~/.config/kod).
+// globalInstructions reads the user's AGENTS.md from the thane config
+// directory ($XDG_CONFIG_HOME/thane, else ~/.config/thane).
 func globalInstructions() (path, text string, ok bool, skipped []string) {
 	dir := os.Getenv("XDG_CONFIG_HOME")
 	if dir == "" || !filepath.IsAbs(dir) {
@@ -144,7 +144,7 @@ func globalInstructions() (path, text string, ok bool, skipped []string) {
 		}
 		dir = filepath.Join(home, ".config")
 	}
-	path = filepath.Join(dir, "kod", "AGENTS.md")
+	path = filepath.Join(dir, "thane", "AGENTS.md")
 	// The user's own file may be a symlink (e.g. into a dotfiles repo).
 	text, err := readCapped(path, true)
 	if err != nil {
@@ -238,7 +238,7 @@ func capRunes(s string, max int) string {
 	n := 0
 	for i := range s {
 		if n == max {
-			return s[:i] + fmt.Sprintf("\n[... truncated: kod includes at most %d characters of this file]", max)
+			return s[:i] + fmt.Sprintf("\n[... truncated: thane includes at most %d characters of this file]", max)
 		}
 		n++
 	}

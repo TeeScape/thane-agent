@@ -9,7 +9,7 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
 // maxResponseBytes bounds the text, reasoning and tool arguments one
@@ -116,7 +116,7 @@ func (a *assembler) add(c *chunk) error {
 	}
 	for i := range c.Choices {
 		ch := &c.Choices[i]
-		if ch.Index != 0 { // kod asks for one choice
+		if ch.Index != 0 { // thane asks for one choice
 			continue
 		}
 		d := &ch.Delta
@@ -269,7 +269,7 @@ func (a *assembler) response() *llm.Response {
 
 	var u llm.Usage
 	if a.usage != nil {
-		// kod's convention (shared by every adapter): InputTokens is the
+		// thane's convention (shared by every adapter): InputTokens is the
 		// whole prompt, cached part included, which is what prompt_tokens
 		// reports; CacheReadTokens is the cached part of it.
 		// Clamping guards against nonsense counts from compatible servers.

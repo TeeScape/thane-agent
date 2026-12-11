@@ -1,6 +1,6 @@
-# kod — design spec
+# thane — design spec
 
-`kod` is a terminal coding agent written from scratch in Go. The user picks
+`thane` is a terminal coding agent written from scratch in Go. The user picks
 the model backend: **OpenAI** (and any OpenAI-compatible server),
 **Anthropic Claude API**, **Google Gemini**, **Ollama** (local), or
 **Claude Code** (the `claude` CLI the user is already logged into).
@@ -12,7 +12,7 @@ first requirement.
 1. **Go standard library only.** `go.mod` has no `require` lines. Never run
    `go get`, never add a module, never vendor code. Not even `golang.org/x/*`.
 2. **No telemetry, no phoning home.** The only network traffic is to the
-   endpoint of the provider the user selected (and `kod doctor`, which the
+   endpoint of the provider the user selected (and `thane doctor`, which the
    user runs on purpose).
 3. **Secrets never leak.** API keys are never printed, logged, written to
    session files or put in error messages (use `llm.Redact`). Session and
@@ -24,7 +24,7 @@ first requirement.
    sent to the provider. The secret check is caseless the way the default
    macOS file system is (`tools.FoldName`: simple case folding, plus the
    runes that fold to several letters, so `id_rſa`, `.SSH` and `.ßh` all
-   match), and kod's own config, data and history directories are
+   match), and thane's own config, data and history directories are
    registered with `tools.AddSensitiveDir` at startup.
 5. Code is small, readable and commented where non-obvious: the user will
    audit it. Prefer clarity over cleverness. `gofmt`-clean, `go vet`-clean.
@@ -36,7 +36,7 @@ first requirement.
 
 | Path | What | Written by |
 |---|---|---|
-| `go.mod` | `module kod`, `go 1.23` | contract (do not edit) |
+| `go.mod` | `module thane`, `go 1.23` | contract (do not edit) |
 | `internal/llm/` | `types.go` conversation model + `Provider`; `httpx.go` HTTP client, retry `Do`, `APIError`, `Redact`; `sse.go` `ReadSSE`, `ReadNDJSON`; `NoRedirect` | contract (do not edit) |
 | `internal/tools/tool.go`, `workspace.go` | `Tool`, `Preview`, `Risk`, `Registry`, `Decode`, `Truncate`, `Schema`, `Workspace`, `IsSensitive`, `FoldName`, `AddSensitiveDir` | contract (do not edit) |
 | `internal/core/` | `Mode`, `Approver`, `Observer`, `Engine`, `LineReader`, `Sessions` | contract (do not edit) |
@@ -51,7 +51,7 @@ first requirement.
 | `internal/agent/` | the agent loop, system prompt, compaction | agent |
 | `internal/config/`, `internal/session/` | config file, key resolution, session store | agent |
 | `internal/ui/` (not lineedit) | REPL, printer, approver, slash commands, one-shot mode | agent |
-| `cmd/kod/` | `main.go` wiring, subcommands | integrator |
+| `cmd/thane/` | `main.go` wiring, subcommands | integrator |
 
 Read the contract files before writing code; they are the source of truth
 for every type named below. If a contract seems wrong, do **not** edit it:
@@ -196,7 +196,7 @@ Common requirements:
 - A real key is in `$GEMINI_API_KEY` on this machine: you may make a few
   small live calls with `gemini-flash-latest` to confirm the format
   (function calling round trip with thought signatures). Never print the
-  key. Live tests must be skipped unless `KOD_LIVE=1`.
+  key. Live tests must be skipped unless `THANE_LIVE=1`.
 
 ### ollama (type `ollama`)
 - Native API `POST {base}/api/chat` (NDJSON stream), default base
@@ -205,7 +205,7 @@ Common requirements:
 - `options.num_ctx` = `cfg.ContextWindow` (default
   `ollama.DefaultContextWindow` = 16384 — Ollama's own default silently
   drops old messages), `options.num_predict` = `cfg.MaxTokens` if set,
-  `Extra["think"]` → `think`. `cmd/kod` gives the agent the same window
+  `Extra["think"]` → `think`. `cmd/thane` gives the agent the same window
   when the entry has no `context_window`, so auto-compaction matches.
 - The default HTTP client has no response-header timeout (a slow CPU model
   can take minutes before the first byte; only ctx cancels it). The
@@ -231,12 +231,12 @@ Common requirements:
   is an example and stays text, and a call on a `> ` quote line never
   runs.
 - 400 "does not support tools" → clear error naming the model.
-- Ollama runs locally here (`qwen2.5:3b`): live tests behind `KOD_LIVE=1`.
+- Ollama runs locally here (`qwen2.5:3b`): live tests behind `THANE_LIVE=1`.
 
 ### claudecli (type `claude-cli`)
 Uses the user's logged-in Claude Code subscription by running the `claude`
-binary as a **plain model** — kod keeps its own tools and permission gate,
-so every action still goes through kod.
+binary as a **plain model** — thane keeps its own tools and permission gate,
+so every action still goes through thane.
 - Binary: `Extra["claude_bin"]` or `claude` on `PATH` (`exec.LookPath`).
 - Per call run: `claude -p --output-format stream-json --verbose
   --include-partial-messages --tools "" --no-session-persistence
@@ -274,13 +274,13 @@ so every action still goes through kod.
   or `is_error` → error with the stderr tail (redacted). A `system/init`
   event whose `tools`, `mcp_servers` or `plugins` list is missing or null
   fails closed. Not logged in (`authentication_failed`, or an error result
-  starting "Not logged in" / mentioning `/login`) → a non-retryable kod
+  starting "Not logged in" / mentioning `/login`) → a non-retryable thane
   message: run `claude` in a terminal and type `/login` (or
   `claude auth login`), or switch with `/provider`.
 - Cancellation kills the whole process group.
 - `ListModels` returns the aliases `opus`, `sonnet`, `haiku`.
 - Tests use a fake `claude` script (shell script written to a temp dir that
-  prints recorded stream-json). One live test behind `KOD_LIVE=1` with a
+  prints recorded stream-json). One live test behind `THANE_LIVE=1` with a
   one-word prompt (it spends the user's quota: keep it tiny).
 
 ## File tools (`internal/tools/fstools`, package `fstools`)
@@ -288,14 +288,14 @@ so every action still goes through kod.
 The `tools` package itself is contract-only (do not add files to it).
 Export `func New(ws *tools.Workspace) []tools.Tool` returning, in this order:
 `read_file`, `write_file`, `edit_file`, `list_dir`, `glob`, `grep`. Tools
-share a read tracker (path → size+mtime when last read or written by kod).
+share a read tracker (path → size+mtime when last read or written by thane).
 
 - `read_file {path, offset?, limit?}` — 1-based line offset, default limit
   2000 lines; output numbered like `cat -n` (`%6d\t`). Lines over 2000 chars
   are cut. Refuse binary files (NUL in first 8 KiB) and directories. Risk
   read; `Sensitive` when `IsSensitive`.
 - `write_file {path, content}` — create or overwrite; creates parent dirs.
-  Overwriting an existing file requires that kod read it in this session and
+  Overwriting an existing file requires that thane read it in this session and
   that it has not changed since (else error telling the model to read it
   first). Keep the existing file mode; new files 0644. Preview Detail is a
   unified diff (new file: the first lines). Risk write.
@@ -337,7 +337,7 @@ share a read tracker (path → size+mtime when last read or written by kod).
   (`.git/config`, `config.worktree`, submodule, worktree and bare-repo
   configs), and everything under `.ssh`, `.aws`, `.gnupg`, `.kube`,
   `.docker`, `.azure`, `.dsh`, `.config/gcloud`, `.config/gh`,
-  `.config/kod`, `.password-store`, `Library/Keychains` and the
+  `.config/thane`, `.password-store`, `Library/Keychains` and the
   `AddSensitiveDir` directories (absolute paths only).
 - Every path goes through `ws.Resolve` (and `tools.IsSensitive`, on both
   the given and the resolved absolute path). A file is also `Sensitive`
@@ -360,7 +360,7 @@ tool name `bash`, input `{command, timeout_sec?}` (max 600).
 - Runs `/bin/bash -c` (fallback `/bin/sh -c`) in `ws.Root`, stdin from
   `/dev/null`, own process group (`Setpgid`); on timeout or ctx cancel kill
   the whole group (SIGTERM, then SIGKILL after 2 s). Env: inherited plus
-  `GIT_TERMINAL_PROMPT=0`, `PAGER=cat`, `GIT_PAGER=cat`, `KOD=1`.
+  `GIT_TERMINAL_PROMPT=0`, `PAGER=cat`, `GIT_PAGER=cat`, `THANE=1`.
 - stdout+stderr combined in order; keep at most 1 MiB, return head+tail
   within `tools.MaxOutput`; append `[exit code N]` (IsError when non-zero),
   `[timed out after Ns]`.
@@ -453,13 +453,13 @@ with the persisted tool results and the next Run's input joins that
 message. When the provider reports no input tokens, the whole history is
 estimated so auto-compaction still triggers.
 
-System prompt: who kod is; environment (OS/arch, workspace root, extra
+System prompt: who thane is; environment (OS/arch, workspace root, extra
 dirs, date, whether it is a git repo); how to work (read before editing,
 prefer `edit_file` for small changes, keep changes minimal, verify with
 tests/builds, never read or print secrets, ask before destructive actions,
 answer in the user's language, be concise); the tool names; then project
-instructions from the workspace root: `AGENTS.md`, else `KOD.md`, else
-`CLAUDE.md` (cap 20 000 chars), plus a global `~/.config/kod/AGENTS.md`.
+instructions from the workspace root: `AGENTS.md`, else `THANE.md`, else
+`CLAUDE.md` (cap 20 000 chars), plus a global `~/.config/thane/AGENTS.md`.
 Instruction files must be regular UTF-8 text files: a FIFO, device,
 directory or a file containing NUL is skipped (the lookup falls through)
 and the user gets one note per Agent; opens never block.
@@ -491,18 +491,18 @@ Session lock: the process that owns a session holds `<dir>/<id>.lock`
 and given back by `New`, by Resume of another id and by `Close()`. A lock
 whose pid is not alive (or a pid-less lock older than 10 s) is stale and is
 taken over, so a crash never blocks a session. Resume of a session that
-another live kod process holds forks it: the history is returned, but
+another live thane process holds forks it: the history is returned, but
 `CurrentID` becomes a new id (written at the next Save, same title) and
 `ForkedFrom() (id string, pid int, ok bool)` reports it; Save does the same
-if it ever finds its id locked by another live process. `cmd/kod` warns
+if it ever finds its id locked by another live process. `cmd/thane` warns
 on `-c`/`-resume` and `/resume` says so. Liveness is checked by pid on this
 machine only (a data dir shared between machines is not supported).
 
 ## Config (`internal/config`)
 
-Path: `$KOD_CONFIG`, else `$XDG_CONFIG_HOME/kod/config.json`, else
-`~/.config/kod/config.json`. Data dir (sessions, input history):
-`$XDG_DATA_HOME/kod` or `~/.local/share/kod`.
+Path: `$THANE_CONFIG`, else `$XDG_CONFIG_HOME/thane/config.json`, else
+`~/.config/thane/config.json`. Data dir (sessions, input history):
+`$XDG_DATA_HOME/thane` or `~/.local/share/thane`.
 
 ```json
 {
@@ -523,7 +523,7 @@ Path: `$KOD_CONFIG`, else `$XDG_CONFIG_HOME/kod/config.json`, else
 
 Provider entry fields: `type`, `model`, `base_url`, `api_key_env`,
 `api_key_cmd` (argv array, run without a shell, 10 s timeout — e.g. macOS
-Keychain `["security","find-generic-password","-s","kod-openai","-w"]`),
+Keychain `["security","find-generic-password","-s","thane-openai","-w"]`),
 `api_key` (discouraged: warn when the file is readable by group/others),
 `max_tokens`, `context_window`, `extra` (string map). Key resolution order:
 env → cmd → literal; gemini also tries `GOOGLE_API_KEY`. A key is required
@@ -570,7 +570,7 @@ func NewPrinter(o Options) core.Observer
 func NewTermApprover(o Options) core.Approver
 func NonInteractiveApprover(w io.Writer) core.Approver // denies, explaining why
 ```
-- One-line banner: `kod <ver> · <provider>/<model> · mode <m> · <workspace>`.
+- One-line banner: `thane <ver> · <provider>/<model> · mode <m> · <workspace>`.
 - Streamed text printed as it arrives; thinking dim (or a single dim
   `thinking…` line when ShowThinking is false); simple Markdown touches
   (code fences dim/colored, headings bold) without breaking streaming.
@@ -598,23 +598,23 @@ func NonInteractiveApprover(w io.Writer) core.Approver // denies, explaining why
   the step limit; send a message to continue"); `RunOnce` returns it.
 - `NO_COLOR` env disables color. Honour `Color` everywhere.
 
-## Command (`cmd/kod`)
+## Command (`cmd/thane`)
 
-`kod [flags] [prompt]` starts the REPL (or answers once with `-p`).
+`thane [flags] [prompt]` starts the REPL (or answers once with `-p`).
 Flags: `-p` print mode, `-provider`, `-model`, `-mode`, `-c` continue the
 latest session, `-resume <id>`, `-add-dir <dir>` (repeatable), `-config`,
-`-no-color`, `-max-steps`. Subcommands: `kod init`, `kod doctor` (per
+`-no-color`, `-max-steps`. Subcommands: `thane init`, `thane doctor` (per
 provider: key found? endpoint reachable via ListModels? — never prints
-keys), `kod version`.
+keys), `thane version`.
 
 - Exit codes: `0` ok, `1` error, `3` `-p` stopped at the step limit (hint
-  on stderr: raise `-max-steps`, or `kod -c -p "continue"`), `130` Ctrl-C,
+  on stderr: raise `-max-steps`, or `thane -c -p "continue"`), `130` Ctrl-C,
   `128+N` for SIGTERM, SIGHUP and SIGQUIT (all cancel the run, kill a
   running command's process group and restore the terminal).
-- At startup `protectKodDirs` registers the directory of the config file
+- At startup `protectThaneDirs` registers the directory of the config file
   in use, the data dir and the history dir (given and symlink-resolved)
   with `tools.AddSensitiveDir`, and warns when the workspace is `$HOME` or
-  contains them. A kod directory that contains a workspace root is not
+  contains them. A thane directory that contains a workspace root is not
   registered (that would hide the whole workspace); a warning is printed
   instead.
 - The session recorder is closed at exit (lock released). After `-c` /

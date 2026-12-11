@@ -10,8 +10,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"kod/internal/core"
-	"kod/internal/tools"
+	"thane/internal/core"
+	"thane/internal/tools"
 )
 
 const (
@@ -489,7 +489,7 @@ func NonInteractiveApprover(w io.Writer) core.Approver {
 
 // Approve implements core.Approver.
 func (n nonInteractive) Approve(_ context.Context, call tools.Call, p tools.Preview) core.Approval {
-	why := "needs approval, and kod is not running interactively; a more permissive -mode allows it"
+	why := "needs approval, and thane is not running interactively; a more permissive -mode allows it"
 	if p.Sensitive {
 		why = "sensitive: always needs interactive approval"
 	}
@@ -500,7 +500,7 @@ func (n nonInteractive) Approve(_ context.Context, call tools.Call, p tools.Prev
 	fmt.Fprintf(n.w, "denied: %s (%s)\n", what, why)
 	return core.Approval{
 		Decision: core.Deny,
-		Feedback: "kod is running non-interactively, so nobody can approve this action. " +
+		Feedback: "thane is running non-interactively, so nobody can approve this action. " +
 			"Do not retry it; finish without it or tell the user what to run.",
 	}
 }

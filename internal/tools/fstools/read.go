@@ -12,8 +12,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"kod/internal/llm"
-	"kod/internal/tools"
+	"thane/internal/llm"
+	"thane/internal/tools"
 )
 
 const (

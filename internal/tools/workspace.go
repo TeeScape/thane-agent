@@ -12,7 +12,7 @@ import (
 )
 
 // Workspace confines file tools to a set of directories: the root (where
-// kod was started) plus any extra directories the user allowed.
+// thane was started) plus any extra directories the user allowed.
 type Workspace struct {
 	Root  string   // absolute, symlinks resolved
 	Extra []string // absolute, symlinks resolved
@@ -190,7 +190,7 @@ var (
 	sensitiveDirs []string // folded, slash-separated, absolute, with trailing "/"
 )
 
-// AddSensitiveDir marks every path inside dir as sensitive (kod's own
+// AddSensitiveDir marks every path inside dir as sensitive (thane's own
 // config and data directories, for example). dir should be absolute; both
 // its given and its symlink-resolved form are registered. Only absolute
 // paths passed to IsSensitive can match these directories.
@@ -222,7 +222,7 @@ func AddSensitiveDir(dir string) {
 // sensitiveDirNames are path segments whose whole subtree holds secrets.
 var sensitiveDirNames = []string{
 	"/.ssh/", "/.aws/", "/.gnupg/", "/.kube/", "/.docker/", "/.config/gcloud/",
-	"/.azure/", "/.dsh/", "/.config/gh/", "/.config/kod/", "/.password-store/",
+	"/.azure/", "/.dsh/", "/.config/gh/", "/.config/thane/", "/.password-store/",
 	"/library/keychains/",
 }
 

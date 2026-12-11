@@ -6,7 +6,7 @@ import (
 )
 
 // capture keeps the first headMax and the last tailMax bytes written to it
-// and counts everything, so a command can print gigabytes while kod holds
+// and counts everything, so a command can print gigabytes while thane holds
 // only a few kilobytes. It is not safe for concurrent use.
 type capture struct {
 	headMax, tailMax int

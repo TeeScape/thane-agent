@@ -8,7 +8,7 @@ import (
 	"unicode/utf8"
 )
 
-// ANSI SGR parameters used by kod.
+// ANSI SGR parameters used by thane.
 const (
 	sgrBold   = "1"
 	sgrDim    = "2"

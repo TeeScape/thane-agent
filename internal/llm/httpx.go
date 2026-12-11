@@ -41,8 +41,8 @@ func refuseRedirect(*http.Request, []*http.Request) error { return http.ErrUseLa
 // NoRedirect returns a shallow copy of c (nil = NewHTTPClient()) that never
 // follows redirects. Go strips Authorization on a redirect to another host
 // but re-sends custom headers such as x-api-key and x-goog-api-key, and a
-// redirect could also point kod at an internal host; LLM APIs never
-// redirect, so every request kod makes refuses them. Do applies this to
+// redirect could also point thane at an internal host; LLM APIs never
+// redirect, so every request thane makes refuses them. Do applies this to
 // any client it is given; use it directly for requests that bypass Do.
 func NoRedirect(c *http.Client) *http.Client {
 	if c == nil {
@@ -143,7 +143,7 @@ func Do(ctx context.Context, client *http.Client, provider string, policy RetryP
 				msg = http.StatusText(resp.StatusCode)
 			}
 			if resp.StatusCode >= 300 && resp.StatusCode < 400 {
-				msg = "the server answered with a redirect, which kod never follows; check base_url"
+				msg = "the server answered with a redirect, which thane never follows; check base_url"
 			}
 			apiErr := &APIError{Provider: provider, Status: resp.StatusCode,
 				Message: Redact(msg, secrets...), Retryable: IsRetryableStatus(resp.StatusCode)}

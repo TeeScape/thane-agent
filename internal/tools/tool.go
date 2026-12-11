@@ -9,7 +9,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
 // Risk classifies what a call can do; the permission mode decides which

@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
 // Cancellation must return promptly and kill claude's whole process group,

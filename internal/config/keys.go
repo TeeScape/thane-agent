@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
 // maxKeyOutput bounds what api_key_cmd may print.
@@ -153,7 +153,7 @@ func keySourceAvailable(e ProviderEntry) bool {
 // source is present), claude-code (the claude binary is on PATH), ollama.
 //
 // It never runs api_key_cmd: a configured command counts as usable, and if
-// it then fails, Resolve reports why instead of kod silently sending the
+// it then fails, Resolve reports why instead of thane silently sending the
 // user's code to a different provider than the one they set up.
 func (c *Config) PickDefault() (string, error) {
 	if c.DefaultProvider != "" {

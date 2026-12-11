@@ -4,10 +4,10 @@ import (
 	"encoding/json"
 	"strings"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
-// Wire types of POST /api/chat (only the fields kod uses).
+// Wire types of POST /api/chat (only the fields thane uses).
 
 type chatRequest struct {
 	Model    string         `json:"model"`

@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"kod/internal/config"
-	"kod/internal/core"
-	"kod/internal/llm"
+	"thane/internal/config"
+	"thane/internal/core"
+	"thane/internal/llm"
 )
 
 func TestParseArgs(t *testing.T) {
@@ -169,9 +169,9 @@ func TestSanitize(t *testing.T) {
 }
 
 func TestKeySourceNeverShowsKey(t *testing.T) {
-	t.Setenv("KOD_TEST_KEY", "secret-value-123")
-	e := config.ProviderEntry{Type: config.TypeOpenAI, APIKeyEnv: "KOD_TEST_KEY", APIKey: "literal-secret"}
-	if got := keySource(e); got != "$KOD_TEST_KEY" {
+	t.Setenv("THANE_TEST_KEY", "secret-value-123")
+	e := config.ProviderEntry{Type: config.TypeOpenAI, APIKeyEnv: "THANE_TEST_KEY", APIKey: "literal-secret"}
+	if got := keySource(e); got != "$THANE_TEST_KEY" {
 		t.Errorf("keySource = %q", got)
 	}
 	e.APIKeyEnv = ""

@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"kod/internal/core"
+	"thane/internal/core"
 )
 
 // TestMain makes every test hermetic: no test reads the real environment,
@@ -340,7 +340,7 @@ func TestSecretIsNeverFormatted(t *testing.T) {
 }
 
 func TestWriteDefault(t *testing.T) {
-	dir := filepath.Join(t.TempDir(), "kod")
+	dir := filepath.Join(t.TempDir(), "thane")
 	path := filepath.Join(dir, "config.json")
 	if err := WriteDefault(path); err != nil {
 		t.Fatal(err)
@@ -412,23 +412,23 @@ func TestDefaultPathAndDataDir(t *testing.T) {
 		dataDir string
 	}{
 		{name: "home fallback", home: home,
-			path:    filepath.Join(home, ".config", "kod", "config.json"),
-			dataDir: filepath.Join(home, ".local", "share", "kod")},
-		{name: "KOD_CONFIG wins", home: home,
-			env:     map[string]string{"KOD_CONFIG": "/etc/kod.json", "XDG_CONFIG_HOME": "/xdg/config"},
-			path:    "/etc/kod.json",
-			dataDir: filepath.Join(home, ".local", "share", "kod")},
+			path:    filepath.Join(home, ".config", "thane", "config.json"),
+			dataDir: filepath.Join(home, ".local", "share", "thane")},
+		{name: "THANE_CONFIG wins", home: home,
+			env:     map[string]string{"THANE_CONFIG": "/etc/thane.json", "XDG_CONFIG_HOME": "/xdg/config"},
+			path:    "/etc/thane.json",
+			dataDir: filepath.Join(home, ".local", "share", "thane")},
 		{name: "XDG vars", home: home,
 			env:     map[string]string{"XDG_CONFIG_HOME": "/xdg/config", "XDG_DATA_HOME": "/xdg/data"},
-			path:    filepath.Join("/xdg/config", "kod", "config.json"),
-			dataDir: filepath.Join("/xdg/data", "kod")},
+			path:    filepath.Join("/xdg/config", "thane", "config.json"),
+			dataDir: filepath.Join("/xdg/data", "thane")},
 		{name: "relative XDG ignored", home: home,
 			env:     map[string]string{"XDG_CONFIG_HOME": "rel/config", "XDG_DATA_HOME": "rel/data"},
-			path:    filepath.Join(home, ".config", "kod", "config.json"),
-			dataDir: filepath.Join(home, ".local", "share", "kod")},
+			path:    filepath.Join(home, ".config", "thane", "config.json"),
+			dataDir: filepath.Join(home, ".local", "share", "thane")},
 		{name: "no home", path: "", dataDir: ""},
 		{name: "no home but XDG", env: map[string]string{"XDG_CONFIG_HOME": "/x", "XDG_DATA_HOME": "/y"},
-			path: filepath.Join("/x", "kod", "config.json"), dataDir: filepath.Join("/y", "kod")},
+			path: filepath.Join("/x", "thane", "config.json"), dataDir: filepath.Join("/y", "thane")},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

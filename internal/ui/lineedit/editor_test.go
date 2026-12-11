@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"kod/internal/core"
+	"thane/internal/core"
 )
 
 // script is a source that replays recorded terminal input. An empty chunk

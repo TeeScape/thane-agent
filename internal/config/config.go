@@ -1,4 +1,4 @@
-// Package config reads kod's configuration file and turns a provider entry
+// Package config reads thane's configuration file and turns a provider entry
 // into an llm.ProviderConfig, resolving its API key.
 //
 // Nothing in this package prints or logs an API key, and no error message
@@ -23,10 +23,10 @@ import (
 	"strings"
 	"time"
 
-	"kod/internal/core"
+	"thane/internal/core"
 )
 
-// Provider types understood by kod (the "type" field of a provider entry).
+// Provider types understood by thane (the "type" field of a provider entry).
 const (
 	TypeOpenAI    = "openai"
 	TypeAnthropic = "anthropic"
@@ -100,25 +100,25 @@ func Default() *Config {
 	}
 }
 
-// DefaultPath is $KOD_CONFIG, else $XDG_CONFIG_HOME/kod/config.json, else
-// ~/.config/kod/config.json. It is "" when none of these can be determined
+// DefaultPath is $THANE_CONFIG, else $XDG_CONFIG_HOME/thane/config.json, else
+// ~/.config/thane/config.json. It is "" when none of these can be determined
 // (no home directory); Load("") returns the defaults.
 func DefaultPath() string {
-	if p := getenv("KOD_CONFIG"); p != "" {
+	if p := getenv("THANE_CONFIG"); p != "" {
 		return p
 	}
 	if dir := xdgDir("XDG_CONFIG_HOME", ".config"); dir != "" {
-		return filepath.Join(dir, "kod", "config.json")
+		return filepath.Join(dir, "thane", "config.json")
 	}
 	return ""
 }
 
-// DataDir is where sessions and input history live: $XDG_DATA_HOME/kod,
-// else ~/.local/share/kod ("" when there is no home directory). It is not
+// DataDir is where sessions and input history live: $XDG_DATA_HOME/thane,
+// else ~/.local/share/thane ("" when there is no home directory). It is not
 // created here.
 func DataDir() string {
 	if dir := xdgDir("XDG_DATA_HOME", filepath.Join(".local", "share")); dir != "" {
-		return filepath.Join(dir, "kod")
+		return filepath.Join(dir, "thane")
 	}
 	return ""
 }
@@ -138,7 +138,7 @@ func xdgDir(env, fallback string) string {
 
 // Load reads the config file at path and merges it over Default(). A
 // missing file (or path == "") yields the defaults. Warnings are problems
-// worth telling the user about that do not stop kod from running.
+// worth telling the user about that do not stop thane from running.
 func Load(path string) (*Config, []string, error) {
 	cfg := Default()
 	if path == "" {
@@ -191,7 +191,7 @@ func Load(path string) (*Config, []string, error) {
 // directories are left as they are).
 func WriteDefault(path string) error {
 	if path == "" {
-		return errors.New("config: no config path (set $KOD_CONFIG or $HOME)")
+		return errors.New("config: no config path (set $THANE_CONFIG or $HOME)")
 	}
 	data, err := json.MarshalIndent(Default(), "", "  ")
 	if err != nil {

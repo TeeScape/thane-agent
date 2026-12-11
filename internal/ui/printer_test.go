@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"kod/internal/core"
-	"kod/internal/llm"
-	"kod/internal/tools"
+	"thane/internal/core"
+	"thane/internal/llm"
+	"thane/internal/tools"
 )
 
 func text(s string) llm.Event     { return llm.Event{Type: llm.EventTextDelta, Text: s} }

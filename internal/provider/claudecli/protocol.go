@@ -10,10 +10,10 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
-// The claude CLI runs with its built-in tools switched off, so kod's tools
+// The claude CLI runs with its built-in tools switched off, so thane's tools
 // travel as text: the system prompt describes them, the model writes calls
 // as <tool_call>{json}</tool_call>, and the whole conversation (including
 // earlier calls and their results) is serialised into the prompt.
@@ -21,7 +21,7 @@ import (
 const (
 	openCall  = "<tool_call>"
 	closeCall = "</tool_call>"
-	// resultTag starts a tool result. Only kod writes results; when the
+	// resultTag starts a tool result. Only thane writes results; when the
 	// model writes one itself right after a tool call it is inventing the
 	// answer, so the reply is cut there (see filter.scanText).
 	resultTag = "<tool_result"
@@ -51,7 +51,7 @@ You may write several tool calls in one reply; they run in order. After your las
 
 ## Available tools`
 
-// buildSystemPrompt is kod's system prompt plus the conversation format and,
+// buildSystemPrompt is thane's system prompt plus the conversation format and,
 // when tools are offered, the tool protocol and the tool list.
 func buildSystemPrompt(system string, specs []llm.ToolSpec) string {
 	var b strings.Builder
@@ -311,7 +311,7 @@ func (f *filter) scanText(final bool) bool {
 		case kind == markResult && f.calls > 0 && f.code.atLineStart() && !f.code.inCode():
 			// A result tag where a result would go: after a tool call, at
 			// the start of a line, outside code. A mention of the tag in
-			// prose or code (common when working on code like kod's own)
+			// prose or code (common when working on code like thane's own)
 			// is just text, and later calls in the reply still count.
 			f.text(string(b[:j]))
 			f.cut, f.buf = true, nil
@@ -352,7 +352,7 @@ func matchMarker(b []byte) (markKind, int) {
 		return markNone, 0
 	}
 	// Only a structural opening counts: the tag closed at once, or followed
-	// by blanks and the id attribute kod writes first. "<tool_result" in a
+	// by blanks and the id attribute thane writes first. "<tool_result" in a
 	// string literal, or "<tool_results", is not one.
 	rest := b[len(resultTag):]
 	if len(rest) == 0 {
@@ -365,7 +365,7 @@ func matchMarker(b []byte) (markKind, int) {
 	for ws < len(rest) && ws <= maxResultBlanks && (rest[ws] == ' ' || rest[ws] == '\t') {
 		ws++
 	}
-	// kod writes one blank there. A longer run is not a result tag; the cap
+	// thane writes one blank there. A longer run is not a result tag; the cap
 	// also bounds the tail held back while blanks keep arriving (each new
 	// piece scans it again, so an unbounded hold would be quadratic).
 	if ws == 0 || ws > maxResultBlanks {

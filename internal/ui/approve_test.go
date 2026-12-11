@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"kod/internal/core"
-	"kod/internal/tools"
+	"thane/internal/core"
+	"thane/internal/tools"
 )
 
 var (
@@ -200,7 +200,7 @@ func TestNonInteractiveApprover(t *testing.T) {
 	if got.Decision != core.Deny {
 		t.Fatalf("sensitive: got %+v", got)
 	}
-	want := "denied: bash run: go test ./... (needs approval, and kod is not running interactively; a more permissive -mode allows it)\n" +
+	want := "denied: bash run: go test ./... (needs approval, and thane is not running interactively; a more permissive -mode allows it)\n" +
 		"denied: read_file read .env (sensitive: always needs interactive approval)\n"
 	if out.String() != want {
 		t.Fatalf("got %q want %q", out.String(), want)

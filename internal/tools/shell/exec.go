@@ -24,14 +24,14 @@ const (
 )
 
 // extraEnv is added to the inherited environment: never prompt for git
-// credentials, never start a pager, and let scripts know they run under kod.
-var extraEnv = []string{"GIT_TERMINAL_PROMPT=0", "PAGER=cat", "GIT_PAGER=cat", "KOD=1"}
+// credentials, never start a pager, and let scripts know they run under thane.
+var extraEnv = []string{"GIT_TERMINAL_PROMPT=0", "PAGER=cat", "GIT_PAGER=cat", "THANE=1"}
 
 // outcome is what happened to one command.
 type outcome struct {
 	output    string // combined stdout+stderr, capped
 	exitCode  int    // valid when signal == "" and neither timedOut nor cancelled
-	signal    string // set when the shell died from a signal kod did not send
+	signal    string // set when the shell died from a signal thane did not send
 	timedOut  bool
 	cancelled bool
 	stray     bool // background processes holding the output were killed after the shell exited
@@ -71,9 +71,9 @@ func execute(ctx context.Context, dir, command string, timeout time.Duration) (o
 	cmd.Stdout = pw
 	cmd.Stderr = pw
 	// A new session puts the command in its own process group (pgid = pid),
-	// so the whole tree can be signalled at once, and detaches it from kod's
+	// so the whole tree can be signalled at once, and detaches it from thane's
 	// controlling terminal: it cannot read the user's keystrokes or write to
-	// the screen behind kod's back via /dev/tty, and password prompts fail
+	// the screen behind thane's back via /dev/tty, and password prompts fail
 	// immediately instead of hanging.
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 

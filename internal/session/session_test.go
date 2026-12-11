@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
 // clock returns a fake time source starting at t0 and advancing one minute
@@ -89,7 +89,7 @@ func TestNoFileBeforeFirstMessage(t *testing.T) {
 }
 
 func TestSaveAtomicWithPrivatePermissions(t *testing.T) {
-	dir := filepath.Join(t.TempDir(), "kod", "sessions")
+	dir := filepath.Join(t.TempDir(), "thane", "sessions")
 	ws := t.TempDir()
 	r := newRec(t, dir, ws)
 	r.now = clock(t0)

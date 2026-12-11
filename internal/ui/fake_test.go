@@ -9,9 +9,9 @@ import (
 	"os"
 	"testing"
 
-	"kod/internal/core"
-	"kod/internal/llm"
-	"kod/internal/tools"
+	"thane/internal/core"
+	"thane/internal/llm"
+	"thane/internal/tools"
 )
 
 // fakeProvider is an llm.Provider that is never called to stream.

@@ -9,9 +9,9 @@ import (
 	"sync"
 	"testing"
 
-	"kod/internal/core"
-	"kod/internal/llm"
-	"kod/internal/tools"
+	"thane/internal/core"
+	"thane/internal/llm"
+	"thane/internal/tools"
 )
 
 // step is one scripted provider call.
@@ -202,7 +202,7 @@ type harness struct {
 
 func newHarness(t *testing.T, mode core.Mode, ts ...tools.Tool) *harness {
 	t.Helper()
-	// Keep the user's real ~/.config/kod/AGENTS.md out of the tests.
+	// Keep the user's real ~/.config/thane/AGENTS.md out of the tests.
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(cancel)

@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"kod/internal/tools"
+	"thane/internal/tools"
 )
 
 // A FIFO must be refused, not opened: opening it would block forever.

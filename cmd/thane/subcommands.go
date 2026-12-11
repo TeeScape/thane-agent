@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"kod/internal/config"
-	"kod/internal/llm"
+	"thane/internal/config"
+	"thane/internal/llm"
 )
 
 // doctorTimeout bounds each provider's endpoint check.
@@ -19,9 +19,9 @@ const doctorTimeout = 20 * time.Second
 
 // cmdInit writes the default configuration file. It never overwrites one.
 func cmdInit(args []string, stdout, stderr io.Writer) int {
-	fs := flag.NewFlagSet("kod init", flag.ContinueOnError)
+	fs := flag.NewFlagSet("thane init", flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	path := fs.String("config", "", "where to write the config file (default: $KOD_CONFIG or ~/.config/kod/config.json)")
+	path := fs.String("config", "", "where to write the config file (default: $THANE_CONFIG or ~/.config/thane/config.json)")
 	if err := fs.Parse(args); err != nil {
 		return exitCodeForFlagError(err)
 	}
@@ -47,9 +47,9 @@ func cmdInit(args []string, stdout, stderr io.Writer) int {
 // one command that contacts every configured endpoint; the user runs it on
 // purpose.
 func cmdDoctor(args []string, stdout, stderr io.Writer) int {
-	fs := flag.NewFlagSet("kod doctor", flag.ContinueOnError)
+	fs := flag.NewFlagSet("thane doctor", flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	path := fs.String("config", "", "config file (default: $KOD_CONFIG or ~/.config/kod/config.json)")
+	path := fs.String("config", "", "config file (default: $THANE_CONFIG or ~/.config/thane/config.json)")
 	only := fs.String("provider", "", "check only this provider")
 	if err := fs.Parse(args); err != nil {
 		return exitCodeForFlagError(err)
@@ -63,7 +63,7 @@ func cmdDoctor(args []string, stdout, stderr io.Writer) int {
 		p = config.DefaultPath()
 	}
 
-	fmt.Fprintf(stdout, "kod %s\n", version)
+	fmt.Fprintf(stdout, "thane %s\n", version)
 	cfg, warnings, err := config.Load(p)
 	for _, w := range warnings {
 		warnf(stdout, "%s", w)
@@ -76,7 +76,7 @@ func cmdDoctor(args []string, stdout, stderr io.Writer) int {
 	if p == "" {
 		state = "no home directory; using built-in defaults"
 	} else if _, err := os.Stat(p); errors.Is(err, os.ErrNotExist) {
-		state = "not found; using built-in defaults; `kod init` creates it"
+		state = "not found; using built-in defaults; `thane init` creates it"
 	}
 	fmt.Fprintf(stdout, "config    %s (%s)\n", p, state)
 	fmt.Fprintf(stdout, "data dir  %s\n", config.DataDir())

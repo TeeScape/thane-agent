@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"kod/internal/core"
-	"kod/internal/llm"
-	"kod/internal/tools"
+	"thane/internal/core"
+	"thane/internal/llm"
+	"thane/internal/tools"
 )
 
 // runCmds runs the REPL over lines followed by /exit and returns the
@@ -258,7 +258,7 @@ func TestCommandResume(t *testing.T) {
 }
 
 // forkingSessions forks every Resume, as internal/session does when
-// another live kod process holds the session.
+// another live thane process holds the session.
 type forkingSessions struct {
 	fakeSessions
 	from string
@@ -280,7 +280,7 @@ func TestCommandResumeReportsFork(t *testing.T) {
 	s := &forkingSessions{fakeSessions: fakeSessions{cur: "new", hist: map[string][]llm.Message{"abc": h}}, pid: 4242}
 	out := runCmds(t, newFakeEngine(), func(o *Options) { o.Sessions = s }, "/resume abc")
 	want := "resumed forked-id (1 messages)\n" +
-		"session abc is in use by another kod process (pid 4242); continuing in a new session forked-id\n"
+		"session abc is in use by another thane process (pid 4242); continuing in a new session forked-id\n"
 	if out != want {
 		t.Fatalf("got:\n%q\nwant:\n%q", out, want)
 	}

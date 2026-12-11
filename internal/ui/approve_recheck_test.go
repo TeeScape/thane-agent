@@ -6,7 +6,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"kod/internal/tools"
+	"thane/internal/tools"
 )
 
 // bashPreviewFor builds the preview the bash tool gives cmd: the summary is

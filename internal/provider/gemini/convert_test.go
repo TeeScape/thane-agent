@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
 // jsonEqual compares v, marshalled, with the JSON text want.

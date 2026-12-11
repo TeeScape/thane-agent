@@ -7,10 +7,10 @@ import (
 	"encoding/json"
 	"strings"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
-// Wire types for POST /chat/completions. Only the fields kod uses.
+// Wire types for POST /chat/completions. Only the fields thane uses.
 
 type chatRequest struct {
 	Model               string         `json:"model"`
@@ -102,7 +102,7 @@ func convertTools(specs []llm.ToolSpec) []chatTool {
 }
 
 // convertMessages builds the message list: the system prompt first, then
-// the history. Tool results, which kod keeps inside user messages, become
+// the history. Tool results, which thane keeps inside user messages, become
 // role "tool" messages placed before that message's own text. origin is
 // the current endpoint and model (originOf): only reasoning they produced
 // is echoed.
@@ -268,7 +268,7 @@ func objectOrEmpty(raw json.RawMessage) json.RawMessage {
 // wireID returns a tool call id OpenAI accepts. OpenAI has been seen to
 // reject ids longer than 40 characters ("string too long. Expected a string
 // with maximum length 40"; the API reference does not state the limit),
-// while kod ids from other providers can be up to 64. Valid ids pass
+// while thane ids from other providers can be up to 64. Valid ids pass
 // unchanged; others map to a stand-in derived from their hash, so a call
 // and its result, converted separately, still carry the same id.
 func wireID(id string) string { return stableID(id, 40) }

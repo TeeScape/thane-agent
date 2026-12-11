@@ -9,8 +9,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"kod/internal/core"
-	"kod/internal/tools"
+	"thane/internal/core"
+	"thane/internal/tools"
 )
 
 func write(t *testing.T, path, content string) {
@@ -40,7 +40,7 @@ func TestSystemPromptBasics(t *testing.T) {
 	ws := newWorkspace(t, extra)
 	p := SystemPrompt(ws, []string{"read_file", "bash"}, day)
 	for _, want := range []string{
-		"You are kod",
+		"You are thane",
 		runtime.GOOS + "/" + runtime.GOARCH,
 		"Workspace root: " + ws.Root,
 		ws.Extra[0],
@@ -66,7 +66,7 @@ func TestSystemPromptBasics(t *testing.T) {
 	if p := SystemPrompt(ws, nil, day); !strings.Contains(p, "is a git repository") || !strings.Contains(p, "No tools are available") {
 		t.Error("git repo or no-tools line missing")
 	}
-	if p := SystemPrompt(nil, nil, day); !strings.Contains(p, "You are kod") || strings.Contains(p, "Workspace root") {
+	if p := SystemPrompt(nil, nil, day); !strings.Contains(p, "You are thane") || strings.Contains(p, "Workspace root") {
 		t.Error("nil workspace")
 	}
 }
@@ -75,7 +75,7 @@ func TestSystemPromptInstructionPrecedence(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	ws := newWorkspace(t)
 	write(t, filepath.Join(ws.Root, "AGENTS.md"), "agents rules")
-	write(t, filepath.Join(ws.Root, "KOD.md"), "kod rules")
+	write(t, filepath.Join(ws.Root, "THANE.md"), "thane rules")
 	write(t, filepath.Join(ws.Root, "CLAUDE.md"), "claude rules")
 
 	check := func(want string, not ...string) {
@@ -90,14 +90,14 @@ func TestSystemPromptInstructionPrecedence(t *testing.T) {
 			}
 		}
 	}
-	check("agents rules", "kod rules", "claude rules")
+	check("agents rules", "thane rules", "claude rules")
 	if !strings.Contains(SystemPrompt(ws, nil, day), "Project instructions (AGENTS.md") {
 		t.Fatal("header must name the file")
 	}
 	os.Remove(filepath.Join(ws.Root, "AGENTS.md"))
-	check("kod rules", "agents rules", "claude rules")
-	os.Remove(filepath.Join(ws.Root, "KOD.md"))
-	check("claude rules", "agents rules", "kod rules")
+	check("thane rules", "agents rules", "claude rules")
+	os.Remove(filepath.Join(ws.Root, "THANE.md"))
+	check("claude rules", "agents rules", "thane rules")
 
 	// A blank AGENTS.md does not hide the next file.
 	write(t, filepath.Join(ws.Root, "AGENTS.md"), "  \n")
@@ -137,7 +137,7 @@ func TestSystemPromptRefusesEscapingAndSecretFiles(t *testing.T) {
 	if err := os.Symlink(outside, filepath.Join(ws.Root, "AGENTS.md")); err != nil {
 		t.Skip("symlinks unsupported:", err)
 	}
-	if err := os.Symlink(filepath.Join(ws.Root, ".env"), filepath.Join(ws.Root, "KOD.md")); err != nil {
+	if err := os.Symlink(filepath.Join(ws.Root, ".env"), filepath.Join(ws.Root, "THANE.md")); err != nil {
 		t.Fatal(err)
 	}
 	p := SystemPrompt(ws, nil, day)
@@ -164,24 +164,24 @@ func TestSystemPromptGlobalInstructions(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", cfg)
 	ws := newWorkspace(t)
 	write(t, filepath.Join(ws.Root, "AGENTS.md"), "project rules")
-	write(t, filepath.Join(cfg, "kod", "AGENTS.md"), "global rules")
+	write(t, filepath.Join(cfg, "thane", "AGENTS.md"), "global rules")
 	p := SystemPrompt(ws, nil, day)
 	pi, gi := strings.Index(p, "project rules"), strings.Index(p, "global rules")
 	if pi < 0 || gi < 0 || gi < pi {
 		t.Fatalf("want project then global instructions (project %d, global %d)", pi, gi)
 	}
 
-	// Without XDG_CONFIG_HOME the file is ~/.config/kod/AGENTS.md.
+	// Without XDG_CONFIG_HOME the file is ~/.config/thane/AGENTS.md.
 	home := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", "")
 	t.Setenv("HOME", home)
-	write(t, filepath.Join(home, ".config", "kod", "AGENTS.md"), "home rules")
+	write(t, filepath.Join(home, ".config", "thane", "AGENTS.md"), "home rules")
 	if p := SystemPrompt(nil, nil, day); !strings.Contains(p, "home rules") {
 		t.Fatal("global AGENTS.md under HOME not read")
 	}
 
 	// The global file is capped too.
-	write(t, filepath.Join(home, ".config", "kod", "AGENTS.md"), strings.Repeat("z", MaxInstructionChars+10))
+	write(t, filepath.Join(home, ".config", "thane", "AGENTS.md"), strings.Repeat("z", MaxInstructionChars+10))
 	if p := SystemPrompt(nil, nil, day); strings.Count(p, "z") > MaxInstructionChars+5 {
 		t.Fatal("global file not capped")
 	}
@@ -195,17 +195,17 @@ func TestSystemPromptSkipsNULFiles(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", cfg)
 	ws := newWorkspace(t)
 	write(t, filepath.Join(ws.Root, "AGENTS.md"), "hello\x00world")
-	write(t, filepath.Join(ws.Root, "KOD.md"), "kod rules")
-	write(t, filepath.Join(cfg, "kod", "AGENTS.md"), "global\x00rules")
+	write(t, filepath.Join(ws.Root, "THANE.md"), "thane rules")
+	write(t, filepath.Join(cfg, "thane", "AGENTS.md"), "global\x00rules")
 	p, notes := buildSystemPrompt(ws, nil, day)
 	if strings.ContainsRune(p, 0) || strings.Contains(p, "hello") || strings.Contains(p, "global") {
 		t.Fatalf("prompt includes a file with NUL bytes:\n%q", p)
 	}
-	if !strings.Contains(p, "kod rules") {
-		t.Fatal("must fall through to KOD.md")
+	if !strings.Contains(p, "thane rules") {
+		t.Fatal("must fall through to THANE.md")
 	}
 	if len(notes) != 2 || !strings.Contains(notes[0], "AGENTS.md in the workspace root") ||
-		!strings.Contains(notes[0], "NUL") || !strings.Contains(notes[1], filepath.Join(cfg, "kod", "AGENTS.md")) {
+		!strings.Contains(notes[0], "NUL") || !strings.Contains(notes[1], filepath.Join(cfg, "thane", "AGENTS.md")) {
 		t.Fatalf("notes %q", notes)
 	}
 	if SystemPrompt(ws, nil, day) != p {
@@ -214,7 +214,7 @@ func TestSystemPromptSkipsNULFiles(t *testing.T) {
 
 	// Missing and blank files are normal: no notes.
 	os.Remove(filepath.Join(ws.Root, "AGENTS.md"))
-	os.Remove(filepath.Join(cfg, "kod", "AGENTS.md"))
+	os.Remove(filepath.Join(cfg, "thane", "AGENTS.md"))
 	write(t, filepath.Join(ws.Root, "CLAUDE.md"), " \n")
 	if _, notes := buildSystemPrompt(ws, nil, day); len(notes) != 0 {
 		t.Fatalf("notes %q", notes)

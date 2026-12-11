@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
 const testKey = "test-key-123456"

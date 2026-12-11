@@ -10,7 +10,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"kod/internal/tools"
+	"thane/internal/tools"
 )
 
 func TestNewOrderAndSpecs(t *testing.T) {

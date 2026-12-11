@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"kod/internal/tools"
+	"thane/internal/tools"
 )
 
 func newTool(t *testing.T) (tools.Tool, *tools.Workspace) {
@@ -103,7 +103,7 @@ func TestEnvironmentAndPlacement(t *testing.T) {
 		t.Errorf("pwd = %q, want %q", got, ws.Root)
 	}
 
-	r = tool.Run(ctx, args(t, `echo "$KOD $PAGER $GIT_PAGER $GIT_TERMINAL_PROMPT"`, 0))
+	r = tool.Run(ctx, args(t, `echo "$THANE $PAGER $GIT_PAGER $GIT_TERMINAL_PROMPT"`, 0))
 	if !strings.HasPrefix(r.Output, "1 cat cat 0\n") {
 		t.Errorf("env: %q", r.Output)
 	}
@@ -348,7 +348,7 @@ func TestPreview(t *testing.T) {
 	}
 
 	p, _ = tool.Preview(ctx, args(t, "rm -rf ~", 0))
-	if !p.Sensitive || !strings.HasPrefix(p.Summary, "DANGEROUS: run: rm -rf ~") || !strings.Contains(p.Detail, "\n# kod: ") {
+	if !p.Sensitive || !strings.HasPrefix(p.Summary, "DANGEROUS: run: rm -rf ~") || !strings.Contains(p.Detail, "\n# thane: ") {
 		t.Errorf("dangerous: %+v", p)
 	}
 	p, _ = tool.Preview(ctx, args(t, "cat .env", 0))

@@ -31,7 +31,7 @@ import (
 	"sync"
 	"time"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
 // DefaultModel is used when the configuration names no model.
@@ -208,7 +208,7 @@ func (p *provider) setHeaders(r *http.Request) {
 		r.Header.Set("x-api-key", p.apiKey)
 	}
 	r.Header.Set("anthropic-version", apiVersion)
-	r.Header.Set("User-Agent", "kod")
+	r.Header.Set("User-Agent", "thane")
 }
 
 // read consumes the event stream. Cancelling ctx closes the body, which

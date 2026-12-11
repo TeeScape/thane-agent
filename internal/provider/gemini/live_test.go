@@ -8,24 +8,24 @@ import (
 	"testing"
 	"time"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
-// Live tests talk to the real API. They run only with KOD_LIVE=1 and a key
-// in GEMINI_API_KEY; the model can be changed with KOD_GEMINI_MODEL
+// Live tests talk to the real API. They run only with THANE_LIVE=1 and a key
+// in GEMINI_API_KEY; the model can be changed with THANE_GEMINI_MODEL
 // (default gemini-flash-latest, a Gemini 3 model that enforces thought
 // signatures). The key is never printed.
 
 func liveProvider(t *testing.T) *Provider {
 	t.Helper()
-	if os.Getenv("KOD_LIVE") != "1" {
-		t.Skip("set KOD_LIVE=1 to run live Gemini tests")
+	if os.Getenv("THANE_LIVE") != "1" {
+		t.Skip("set THANE_LIVE=1 to run live Gemini tests")
 	}
 	key := os.Getenv("GEMINI_API_KEY")
 	if key == "" {
 		t.Skip("GEMINI_API_KEY not set")
 	}
-	model := os.Getenv("KOD_GEMINI_MODEL")
+	model := os.Getenv("THANE_GEMINI_MODEL")
 	if model == "" {
 		model = "gemini-flash-latest"
 	}

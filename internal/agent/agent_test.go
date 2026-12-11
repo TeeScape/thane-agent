@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"kod/internal/core"
-	"kod/internal/llm"
-	"kod/internal/tools"
+	"thane/internal/core"
+	"thane/internal/llm"
+	"thane/internal/tools"
 )
 
 func TestMultiStepToolLoop(t *testing.T) {
@@ -49,7 +49,7 @@ func TestMultiStepToolLoop(t *testing.T) {
 	if len(reqs) != 3 {
 		t.Fatalf("%d requests", len(reqs))
 	}
-	if !strings.Contains(reqs[0].System, "You are kod") || len(reqs[0].Tools) != 1 || reqs[0].Tools[0].Name != "read" {
+	if !strings.Contains(reqs[0].System, "You are thane") || len(reqs[0].Tools) != 1 || reqs[0].Tools[0].Name != "read" {
 		t.Fatalf("bad first request: system/tools missing")
 	}
 	if len(reqs[1].Messages) != 3 || len(results(t, reqs[1].Messages, 2)) != 2 {

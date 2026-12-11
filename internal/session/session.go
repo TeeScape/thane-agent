@@ -19,8 +19,8 @@ import (
 	"sync"
 	"time"
 
-	"kod/internal/core"
-	"kod/internal/llm"
+	"thane/internal/core"
+	"thane/internal/llm"
 )
 
 // fileVersion is written into every session file.
@@ -232,7 +232,7 @@ func (r *Recorder) Latest() (string, bool) {
 
 // Resume makes the session id (or the only session of this workspace whose
 // id starts with it) current and returns its history. Later Saves update
-// that file. If another live kod process holds the session's lock, the
+// that file. If another live thane process holds the session's lock, the
 // session is forked instead: the history is returned as usual, but the
 // current id becomes a new one (written at the next Save) and ForkedFrom
 // reports it. The lock on the previous session is released.

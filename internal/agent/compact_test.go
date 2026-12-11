@@ -8,9 +8,9 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"kod/internal/core"
-	"kod/internal/llm"
-	"kod/internal/tools"
+	"thane/internal/core"
+	"thane/internal/llm"
+	"thane/internal/tools"
 )
 
 func hasInfo(o *recObserver, sub string) bool {

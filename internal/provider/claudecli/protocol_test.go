@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
 func testIDs(n int) string { return fmt.Sprintf("call_%d", n) }
@@ -120,9 +120,9 @@ func TestBuildSystemPrompt(t *testing.T) {
 		Description: "Read a file.",
 		Parameters:  json.RawMessage(`{"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]}`),
 	}}
-	s := buildSystemPrompt("You are kod.", specs)
+	s := buildSystemPrompt("You are thane.", specs)
 	for _, want := range []string{
-		"You are kod.",
+		"You are thane.",
 		"<user> and <assistant> turns",
 		`<tool_call>{"name": "TOOL_NAME", "arguments": {...}}</tool_call>`,
 		"### read_file\nRead a file.\n",
@@ -132,8 +132,8 @@ func TestBuildSystemPrompt(t *testing.T) {
 			t.Errorf("system prompt lacks %q:\n%s", want, s)
 		}
 	}
-	if !strings.HasPrefix(s, "You are kod.") {
-		t.Errorf("kod's system prompt should come first")
+	if !strings.HasPrefix(s, "You are thane.") {
+		t.Errorf("thane's system prompt should come first")
 	}
 	plain := buildSystemPrompt("", nil)
 	if strings.Contains(plain, "tool_call") || !strings.Contains(plain, "Conversation format") {
@@ -632,7 +632,7 @@ func TestResultTagHoldIsBounded(t *testing.T) {
 	if _, cut := parseReply(long, testIDs); cut {
 		t.Errorf("a long blank run after <tool_result cut the reply")
 	}
-	// The tag kod writes, with a few blanks, still cuts.
+	// The tag thane writes, with a few blanks, still cuts.
 	if _, cut := parseReply(call+"<tool_result"+strings.Repeat(" ", maxResultBlanks)+"id=\"1\">x", testIDs); !cut {
 		t.Errorf("result tag with %d blanks did not cut", maxResultBlanks)
 	}

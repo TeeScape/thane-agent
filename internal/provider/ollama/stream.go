@@ -10,7 +10,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
 // stream assembles one response from the chunks of /api/chat and emits

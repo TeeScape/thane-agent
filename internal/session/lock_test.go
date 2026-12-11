@@ -16,7 +16,7 @@ func liveOtherPID(t *testing.T) int {
 	t.Helper()
 	pid := os.Getppid()
 	if pid <= 1 || !processAlive(pid) {
-		t.Skip("no live parent process to stand in for another kod")
+		t.Skip("no live parent process to stand in for another thane")
 	}
 	return pid
 }
@@ -98,7 +98,7 @@ func TestLockTakenOnFirstSaveAndReleased(t *testing.T) {
 	}
 }
 
-// TestResumeForksSessionOfLiveProcess: `kod -c` while another kod still
+// TestResumeForksSessionOfLiveProcess: `thane -c` while another thane still
 // works on the session must not let the two overwrite each other.
 func TestResumeForksSessionOfLiveProcess(t *testing.T) {
 	dir, ws := t.TempDir(), t.TempDir()
@@ -110,7 +110,7 @@ func TestResumeForksSessionOfLiveProcess(t *testing.T) {
 	orig := a.CurrentID()
 	before, _ := os.ReadFile(filepath.Join(dir, orig+".json"))
 	other := liveOtherPID(t)
-	writeLock(t, dir, orig, strconv.Itoa(other)+"\n") // as if another kod held it
+	writeLock(t, dir, orig, strconv.Itoa(other)+"\n") // as if another thane held it
 
 	b := newRec(t, dir, ws)
 	b.now = clock(t0.Add(time.Hour))
@@ -146,7 +146,7 @@ func TestResumeForksSessionOfLiveProcess(t *testing.T) {
 	}
 }
 
-// TestResumeTakesOverStaleLock: a crashed kod must not leave its session
+// TestResumeTakesOverStaleLock: a crashed thane must not leave its session
 // unresumable.
 func TestResumeTakesOverStaleLock(t *testing.T) {
 	dir, ws := t.TempDir(), t.TempDir()

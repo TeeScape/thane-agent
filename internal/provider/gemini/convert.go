@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"strings"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
 // metaSignature is the Block.Meta key holding a part's thought signature.
@@ -19,7 +19,7 @@ const metaSignature = "gemini.thought_signature"
 // first function call has no signature at all.
 const dummySignature = "skip_thought_signature_validator"
 
-// Wire types. Only the fields kod uses are declared.
+// Wire types. Only the fields thane uses are declared.
 
 type request struct {
 	SystemInstruction *content          `json:"systemInstruction,omitempty"`

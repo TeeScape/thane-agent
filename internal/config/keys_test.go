@@ -48,7 +48,7 @@ func cfgWith(entries map[string]ProviderEntry) *Config {
 }
 
 func TestResolveKeyOrder(t *testing.T) {
-	cmdArgv := []string{"security", "find-generic-password", "-s", "kod-x", "-w"}
+	cmdArgv := []string{"security", "find-generic-password", "-s", "thane-x", "-w"}
 	entry := ProviderEntry{Type: TypeAnthropic, APIKeyEnv: "X_KEY", APIKeyCmd: cmdArgv, APIKey: "key-from-literal"}
 	c := cfgWith(map[string]ProviderEntry{"x": entry})
 
@@ -85,7 +85,7 @@ func TestResolveKeyOrder(t *testing.T) {
 func TestResolveCmdFailureIsAnError(t *testing.T) {
 	stubEnv(t, nil)
 	c := cfgWith(map[string]ProviderEntry{
-		"x": {Type: TypeOpenAI, APIKeyCmd: []string{"pass", "kod"}, APIKey: "literal-fallback-key"},
+		"x": {Type: TypeOpenAI, APIKeyCmd: []string{"pass", "thane"}, APIKey: "literal-fallback-key"},
 	})
 	stubCmd(t, "", errors.New("pass failed (exit status 1)"))
 	_, err := c.Resolve("x")
@@ -369,7 +369,7 @@ func TestRunCommandErrors(t *testing.T) {
 	if _, err := runCommand(nil, time.Second); err == nil {
 		t.Error("empty argv accepted")
 	}
-	if _, err := runCommand([]string{"kod-no-such-program-xyz"}, time.Second); err == nil || !strings.Contains(err.Error(), "cannot run") {
+	if _, err := runCommand([]string{"thane-no-such-program-xyz"}, time.Second); err == nil || !strings.Contains(err.Error(), "cannot run") {
 		t.Errorf("missing program: %v", err)
 	}
 	_, err := runCommand([]string{"sh", "-c", "head -c 200000 /dev/zero"}, 5*time.Second)

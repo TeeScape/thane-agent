@@ -71,12 +71,12 @@ func TestSystemPromptDoesNotBlockOnFIFO(t *testing.T) {
 	ws := newWorkspace(t)
 	agents := filepath.Join(ws.Root, "AGENTS.md")
 	pipe := filepath.Join(ws.Root, "docs", "pipe")
-	global := filepath.Join(cfg, "kod", "AGENTS.md")
+	global := filepath.Join(cfg, "thane", "AGENTS.md")
 	mkfifo(t, agents)
 	mkfifo(t, pipe)
 	mkfifo(t, global)
-	// KOD.md is a symlink to a FIFO inside the workspace.
-	if err := os.Symlink(pipe, filepath.Join(ws.Root, "KOD.md")); err != nil {
+	// THANE.md is a symlink to a FIFO inside the workspace.
+	if err := os.Symlink(pipe, filepath.Join(ws.Root, "THANE.md")); err != nil {
 		t.Fatal(err)
 	}
 	write(t, filepath.Join(ws.Root, "CLAUDE.md"), "claude rules")
@@ -85,7 +85,7 @@ func TestSystemPromptDoesNotBlockOnFIFO(t *testing.T) {
 	if !strings.Contains(p, "claude rules") {
 		t.Fatal("must fall through to CLAUDE.md")
 	}
-	if len(notes) != 3 || !strings.Contains(notes[0], "AGENTS.md") || !strings.Contains(notes[1], "KOD.md") ||
+	if len(notes) != 3 || !strings.Contains(notes[0], "AGENTS.md") || !strings.Contains(notes[1], "THANE.md") ||
 		!strings.Contains(notes[2], global) || !strings.Contains(notes[0], "not a regular file") {
 		t.Fatalf("notes %q", notes)
 	}

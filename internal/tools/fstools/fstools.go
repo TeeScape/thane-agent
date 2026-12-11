@@ -14,7 +14,7 @@
 //     absolute path as well as the walk-relative one);
 //   - opens never wait on a FIFO, and the root .gitignore is bounded so a
 //     hostile one cannot stall the walkers;
-//   - overwriting or editing a file requires that kod read it earlier in the
+//   - overwriting or editing a file requires that thane read it earlier in the
 //     session and that its size and mtime have not changed since;
 //   - Preview never changes anything on disk.
 package fstools
@@ -32,7 +32,7 @@ import (
 	"sync"
 	"time"
 
-	"kod/internal/tools"
+	"thane/internal/tools"
 )
 
 // New returns the file tools bound to ws, in the documented order:
@@ -63,7 +63,7 @@ type stamp struct {
 	mtime time.Time
 }
 
-// tracker remembers, per real path, the file version kod last read or wrote.
+// tracker remembers, per real path, the file version thane last read or wrote.
 type tracker struct {
 	mu   sync.Mutex
 	seen map[string]stamp
@@ -75,7 +75,7 @@ func (t *tracker) record(path string, fi fs.FileInfo) {
 	t.seen[path] = stamp{size: fi.Size(), mtime: fi.ModTime()}
 }
 
-// checkFresh returns an error unless kod read (or wrote) path in this
+// checkFresh returns an error unless thane read (or wrote) path in this
 // session and fi, its current info, still matches that version.
 func (t *tracker) checkFresh(path, shown string, fi fs.FileInfo) error {
 	t.mu.Lock()
@@ -109,7 +109,7 @@ func (s *state) resolve(p string) (target, error) {
 	// Check both names: a link called "notes" pointing at ".env" and a
 	// link called ".env" pointing elsewhere are both treated as secrets.
 	// The absolute path also catches directories registered with
-	// tools.AddSensitiveDir (kod's own config and data).
+	// tools.AddSensitiveDir (thane's own config and data).
 	sensitive := isSensitive(p) || isSensitive(abs)
 	if !sensitive && !s.isWorkspaceDir(abs) {
 		sensitive = storedNameSensitive(abs)
@@ -359,7 +359,7 @@ func toCRLF(s string) string { return strings.ReplaceAll(toLF(s), "\n", "\r\n") 
 // crash never leaves a half-written file and a symlink planted at path in
 // the meantime is replaced rather than followed.
 func writeAtomic(path string, data []byte, mode fs.FileMode) (err error) {
-	f, err := os.CreateTemp(filepath.Dir(path), ".kod-*.tmp")
+	f, err := os.CreateTemp(filepath.Dir(path), ".thane-*.tmp")
 	if err != nil {
 		return err
 	}

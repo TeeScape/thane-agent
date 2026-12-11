@@ -11,8 +11,8 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"kod/internal/core"
-	"kod/internal/tools"
+	"thane/internal/core"
+	"thane/internal/tools"
 )
 
 // newFile120 is a write_file call creating a 120-line script whose payload

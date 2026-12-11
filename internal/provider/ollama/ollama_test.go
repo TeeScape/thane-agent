@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
 // newTestProvider builds a provider for url with fast retries.

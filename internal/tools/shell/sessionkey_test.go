@@ -108,7 +108,7 @@ func TestSessionKeyOptionsAfterSubcommand(t *testing.T) {
 		{"go vet ./...", "bash:go vet"},
 		{"go env GOPATH", "bash:go env"},
 		{"go build ./...", "bash:go build"},
-		{"go run ./cmd/kod -v", "bash:go run ./cmd/kod"},
+		{"go run ./cmd/thane -v", "bash:go run ./cmd/thane"},
 		{"npm test", "bash:npm test"},
 		{"npm install --save-dev", "bash:npm install"},
 		{"npm install --save-dev typescript", "bash:npm install --save-dev typescript"}, // a package: exact
@@ -318,7 +318,7 @@ func TestSessionKeyNamedCode(t *testing.T) {
 		{"uv pip list", "bash:uv pip"},
 		{"docker compose up -d", "bash:docker compose"},
 		{"docker compose logs", "bash:docker compose"},
-		{"go run ./cmd/kod -v", "bash:go run ./cmd/kod"},
+		{"go run ./cmd/thane -v", "bash:go run ./cmd/thane"},
 		{"go run main.go -v", "bash:go run main.go"},
 		{"gh pr list", "bash:gh"},
 		{"gh pr view 5", "bash:gh"},

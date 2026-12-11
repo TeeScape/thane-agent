@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"kod/internal/tools"
+	"thane/internal/tools"
 )
 
 // outputLines returns the non-note lines of a tool output.

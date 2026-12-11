@@ -4,7 +4,7 @@ package lineedit
 
 import "errors"
 
-// On other systems kod never enters raw mode: IsTerminal reports false and
+// On other systems thane never enters raw mode: IsTerminal reports false and
 // the editor falls back to plain line reading.
 
 type termState struct{}

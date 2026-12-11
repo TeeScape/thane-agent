@@ -14,7 +14,7 @@ import (
 )
 
 // A process that owns a session holds an advisory lock on it: the file
-// <dir>/<id>.lock, created with O_EXCL, holding the owner's pid. Two kod
+// <dir>/<id>.lock, created with O_EXCL, holding the owner's pid. Two thane
 // processes saving one id would replace each other's history on every
 // step, so a session locked by another live process is never written:
 // Resume continues it under a new id instead (see ForkedFrom).
@@ -162,7 +162,7 @@ func (r *Recorder) lockCurrent() {
 }
 
 // ForkedFrom reports whether the session was forked: the last Resume (or,
-// rarely, a Save) found the session locked by another live kod process and
+// rarely, a Save) found the session locked by another live thane process and
 // continued it under a new id (CurrentID) with a copy of its history, so
 // neither process overwrites the other. id is the original session and pid
 // the process holding it (0 if unknown). Resume clears it.

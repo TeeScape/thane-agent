@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-// C3: Ctrl-\ (SIGQUIT) shuts kod down like SIGTERM: the context is
+// C3: Ctrl-\ (SIGQUIT) shuts thane down like SIGTERM: the context is
 // cancelled (which kills a running command's process group) and the
 // clean-ups run (the terminal is restored), instead of the Go runtime
 // exiting at once with a goroutine dump.

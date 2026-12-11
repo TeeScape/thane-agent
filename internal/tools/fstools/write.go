@@ -11,8 +11,8 @@ import (
 	"strconv"
 	"strings"
 
-	"kod/internal/llm"
-	"kod/internal/tools"
+	"thane/internal/llm"
+	"thane/internal/tools"
 )
 
 const (
@@ -92,7 +92,7 @@ func (s *state) apply(ch change) error {
 	if err != nil {
 		return fileErr(err, ch.tg.shown)
 	}
-	// kod wrote this version, so further edits need no new read.
+	// thane wrote this version, so further edits need no new read.
 	s.files.record(ch.tg.abs, fi)
 	return nil
 }

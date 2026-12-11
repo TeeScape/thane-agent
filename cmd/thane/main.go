@@ -1,7 +1,7 @@
-// Command kod is a terminal coding agent. It talks to the model backend the
+// Command thane is a terminal coding agent. It talks to the model backend the
 // user picks (OpenAI or a compatible server, Anthropic, Gemini, Ollama, or
 // the logged-in Claude Code CLI) and lets the model read, edit and run code
-// in the current directory, with every side effect going through kod's own
+// in the current directory, with every side effect going through thane's own
 // permission gate.
 //
 // This file wires the packages together: flags, configuration, provider,
@@ -25,19 +25,19 @@ import (
 	"syscall"
 	"time"
 
-	"kod/internal/agent"
-	"kod/internal/config"
-	"kod/internal/core"
-	"kod/internal/llm"
-	"kod/internal/session"
-	"kod/internal/tools"
-	"kod/internal/tools/fstools"
-	"kod/internal/tools/shell"
-	"kod/internal/ui"
-	"kod/internal/ui/lineedit"
+	"thane/internal/agent"
+	"thane/internal/config"
+	"thane/internal/core"
+	"thane/internal/llm"
+	"thane/internal/session"
+	"thane/internal/tools"
+	"thane/internal/tools/fstools"
+	"thane/internal/tools/shell"
+	"thane/internal/ui"
+	"thane/internal/ui/lineedit"
 )
 
-// version is printed by `kod version` and in the REPL banner.
+// version is printed by `thane version` and in the REPL banner.
 const version = "0.1.0"
 
 // Exit codes. A terminating signal (SIGTERM, SIGHUP, SIGQUIT) exits with
@@ -78,21 +78,21 @@ type stringList []string
 func (s *stringList) String() string     { return strings.Join(*s, ",") }
 func (s *stringList) Set(v string) error { *s = append(*s, v); return nil }
 
-const usageText = `kod - a terminal coding agent
+const usageText = `thane - a terminal coding agent
 
 Usage:
-  kod [flags] [prompt]      start the interactive session (prompt = first message)
-  kod -p [flags] [prompt]   answer once and exit (prompt from args, or stdin)
-  kod init                  write a default config file to edit
-  kod doctor                check config, API keys and endpoints (never prints keys)
-  kod version               print the version
+  thane [flags] [prompt]      start the interactive session (prompt = first message)
+  thane -p [flags] [prompt]   answer once and exit (prompt from args, or stdin)
+  thane init                  write a default config file to edit
+  thane doctor                check config, API keys and endpoints (never prints keys)
+  thane version               print the version
 
 Flags:
 `
 
-// newFlagSet declares kod's flags on a fresh FlagSet bound to o.
+// newFlagSet declares thane's flags on a fresh FlagSet bound to o.
 func newFlagSet(o *options, stderr io.Writer) *flag.FlagSet {
-	fs := flag.NewFlagSet("kod", flag.ContinueOnError)
+	fs := flag.NewFlagSet("thane", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.BoolVar(&o.print, "p", false, "print mode: answer the prompt once and exit")
 	fs.StringVar(&o.provider, "provider", "", "provider name from the config (default: config default_provider or the first usable)")
@@ -101,7 +101,7 @@ func newFlagSet(o *options, stderr io.Writer) *flag.FlagSet {
 	fs.BoolVar(&o.cont, "c", false, "continue the latest session of this workspace")
 	fs.StringVar(&o.resume, "resume", "", "resume the session with this id (or unique id prefix)")
 	fs.Var(&o.addDirs, "add-dir", "allow file tools in this extra directory (repeatable)")
-	fs.StringVar(&o.config, "config", "", "config file (default: $KOD_CONFIG or ~/.config/kod/config.json)")
+	fs.StringVar(&o.config, "config", "", "config file (default: $THANE_CONFIG or ~/.config/thane/config.json)")
 	fs.BoolVar(&o.noColor, "no-color", false, "disable colour output")
 	fs.IntVar(&o.maxSteps, "max-steps", 0, "model calls per request (default: config max_steps)")
 	fs.BoolVar(&o.version, "version", false, "print the version and exit")
@@ -112,7 +112,7 @@ func newFlagSet(o *options, stderr io.Writer) *flag.FlagSet {
 	return fs
 }
 
-// parseArgs parses flags anywhere on the command line (`kod "fix it" -mode
+// parseArgs parses flags anywhere on the command line (`thane "fix it" -mode
 // yolo` works too); everything after "--" is prompt text.
 func parseArgs(args []string, stderr io.Writer) (*options, error) {
 	o := &options{}
@@ -145,7 +145,7 @@ func run(args []string) int {
 	if len(args) > 0 {
 		switch args[0] {
 		case "version":
-			fmt.Fprintln(stdout, "kod "+version)
+			fmt.Fprintln(stdout, "thane "+version)
 			return exitOK
 		case "init":
 			return cmdInit(args[1:], stdout, stderr)
@@ -165,7 +165,7 @@ func run(args []string) int {
 		return exitError // the flag package already printed the problem
 	}
 	if o.version {
-		fmt.Fprintln(stdout, "kod "+version)
+		fmt.Fprintln(stdout, "thane "+version)
 		return exitOK
 	}
 	if err := validateOptions(o); err != nil {
@@ -173,7 +173,7 @@ func run(args []string) int {
 		return exitError
 	}
 
-	// SIGTERM / SIGHUP / SIGQUIT end kod cleanly; SIGINT (Ctrl-C) is
+	// SIGTERM / SIGHUP / SIGQUIT end thane cleanly; SIGINT (Ctrl-C) is
 	// handled by the ui package, which cancels only the running request.
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
@@ -255,7 +255,7 @@ func start(ctx context.Context, o *options, term *terminator, stdout, stderr *os
 	prov, window, err := buildProvider(cfg, name, o.model)
 	if err != nil {
 		errorf(stderr, "%v", err)
-		errorf(stderr, "run `kod doctor` to check your providers, or pick another with -provider")
+		errorf(stderr, "run `thane doctor` to check your providers, or pick another with -provider")
 		return exitError
 	}
 
@@ -276,7 +276,7 @@ func start(ctx context.Context, o *options, term *terminator, stdout, stderr *os
 		histPath = filepath.Join(dataDir, "history")
 	}
 	home, _ := os.UserHomeDir()
-	for _, w := range protectKodDirs(ws, home, cfgPath, dataDir, histPath) {
+	for _, w := range protectThaneDirs(ws, home, cfgPath, dataDir, histPath) {
 		warnf(stderr, "%s", w)
 	}
 	registry := tools.NewRegistry(append(fstools.New(ws), shell.New(ws, cfg.BashTimeout()))...)
@@ -432,7 +432,7 @@ func start(ctx context.Context, o *options, term *terminator, stdout, stderr *os
 }
 
 // reportFork warns when the last Resume found the session locked by another
-// live kod process and therefore continued it under a new id (see
+// live thane process and therefore continued it under a new id (see
 // session.Recorder.ForkedFrom): the two processes must not overwrite each
 // other's history, so this one writes a copy.
 func reportFork(rec *session.Recorder, stderr io.Writer) {
@@ -440,15 +440,15 @@ func reportFork(rec *session.Recorder, stderr io.Writer) {
 	if !ok {
 		return
 	}
-	owner := "another kod process"
+	owner := "another thane process"
 	if pid > 0 {
-		owner = fmt.Sprintf("another kod process (pid %d)", pid)
+		owner = fmt.Sprintf("another thane process (pid %d)", pid)
 	}
 	warnf(stderr, "session %s is in use by %s; continuing in a new session %s", id, owner, rec.CurrentID())
 }
 
-// onceExitCode reports how a -p run ended and returns kod's exit code.
-// resumable says whether the session was saved (kod -c can go on).
+// onceExitCode reports how a -p run ended and returns thane's exit code.
+// resumable says whether the session was saved (thane -c can go on).
 func onceExitCode(ctx context.Context, err error, resumable bool, stderr io.Writer) int {
 	switch {
 	case err == nil:
@@ -457,13 +457,13 @@ func onceExitCode(ctx context.Context, err error, resumable bool, stderr io.Writ
 		// The task is unfinished: exit non-zero so scripts notice.
 		hint := "raise -max-steps"
 		if resumable {
-			hint += `, or continue with: kod -c -p "continue"`
+			hint += `, or continue with: thane -c -p "continue"`
 		}
-		fmt.Fprintf(stderr, "kod: stopped at the step limit before the task was done; %s\n", hint)
+		fmt.Fprintf(stderr, "thane: stopped at the step limit before the task was done; %s\n", hint)
 		return exitStepLimit
 	case errors.Is(err, context.Canceled):
 		if ctx.Err() == nil { // Ctrl-C, not SIGTERM
-			fmt.Fprintln(stderr, "kod: interrupted")
+			fmt.Fprintln(stderr, "thane: interrupted")
 		}
 		return exitInterrupt
 	default:
@@ -479,7 +479,7 @@ func promptFor(args []string, stdin io.Reader, stdinTTY bool) (string, error) {
 		return p, nil
 	}
 	if stdinTTY {
-		return "", errors.New("-p needs a prompt: kod -p \"what to do\" (or pipe it on stdin)")
+		return "", errors.New("-p needs a prompt: thane -p \"what to do\" (or pipe it on stdin)")
 	}
 	data, err := io.ReadAll(io.LimitReader(stdin, maxStdinPrompt+1))
 	if err != nil {
@@ -536,7 +536,7 @@ var (
 	_ ui.NoHistoryReader = (*lineedit.Editor)(nil)
 )
 
-// terminatingSignals end kod cleanly. SIGQUIT (Ctrl-\ while a request
+// terminatingSignals end thane cleanly. SIGQUIT (Ctrl-\ while a request
 // runs) is among them: left to the Go runtime it would exit at once with a
 // goroutine dump, skipping the clean-up, and a running bash command (in its
 // own session, so the key never reaches it) would be left running with no
@@ -545,7 +545,7 @@ var terminatingSignals = []os.Signal{syscall.SIGTERM, syscall.SIGHUP, syscall.SI
 
 // terminator turns a terminating signal into a cancelled context, which
 // stops the running request and kills a running command's process group.
-// It also runs the registered clean-ups (restoring the terminal). If kod
+// It also runs the registered clean-ups (restoring the terminal). If thane
 // has not finished a few seconds later (for example it is blocked reading
 // the terminal), it exits.
 type terminator struct {
@@ -557,15 +557,15 @@ type terminator struct {
 	cleanup []func()
 }
 
-// grace is how long a terminated kod waits for the running request (and a
+// grace is how long a terminated thane waits for the running request (and a
 // shell tool's process group, which gets SIGTERM then SIGKILL after 2 s) to
 // stop before exiting anyway.
 const grace = 3 * time.Second
 
 func newTerminator(cancel context.CancelFunc) *terminator {
 	t := &terminator{cancel: cancel, sigs: make(chan os.Signal, 1), done: make(chan struct{})}
-	// A signal ignored when kod started stays ignored: under nohup, SIGHUP
-	// is set to SIG_IGN and must not end kod when the terminal goes away.
+	// A signal ignored when thane started stays ignored: under nohup, SIGHUP
+	// is set to SIG_IGN and must not end thane when the terminal goes away.
 	var sigs []os.Signal
 	for _, s := range terminatingSignals {
 		if !signal.Ignored(s) {
@@ -626,15 +626,15 @@ func (t *terminator) stop() {
 	}
 }
 
-// errorf prints "kod: <message>" on w. Messages may contain text from
-// outside kod (provider error bodies), so control characters are removed.
+// errorf prints "thane: <message>" on w. Messages may contain text from
+// outside thane (provider error bodies), so control characters are removed.
 func errorf(w io.Writer, format string, a ...any) {
-	fmt.Fprintln(w, "kod: "+sanitize(fmt.Sprintf(format, a...)))
+	fmt.Fprintln(w, "thane: "+sanitize(fmt.Sprintf(format, a...)))
 }
 
-// warnf prints "kod: warning: <message>" on w.
+// warnf prints "thane: warning: <message>" on w.
 func warnf(w io.Writer, format string, a ...any) {
-	fmt.Fprintln(w, "kod: warning: "+sanitize(fmt.Sprintf(format, a...)))
+	fmt.Fprintln(w, "thane: warning: "+sanitize(fmt.Sprintf(format, a...)))
 }
 
 // sanitize replaces control characters (except newline and tab) so text

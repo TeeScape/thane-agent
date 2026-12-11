@@ -10,15 +10,15 @@ import (
 	"testing"
 	"time"
 
-	"kod/internal/core"
-	"kod/internal/llm"
-	"kod/internal/tools"
+	"thane/internal/core"
+	"thane/internal/llm"
+	"thane/internal/tools"
 )
 
 func TestREPLBannerAndExit(t *testing.T) {
 	eng := newFakeEngine()
 	out := runScript(t, eng, nil, "/exit", "never read")
-	if want := "kod 1.0 · fake/m1 · mode ask · /work\n"; out != want {
+	if want := "thane 1.0 · fake/m1 · mode ask · /work\n"; out != want {
 		t.Fatalf("got %q want %q", out, want)
 	}
 	if len(eng.inputs) != 0 {
@@ -30,7 +30,7 @@ func TestREPLEOFExits(t *testing.T) {
 	eng := newFakeEngine()
 	eng.prov = &fakeProvider{name: "ollama"} // no model: shown as default
 	out := runScript(t, eng, func(o *Options) { o.Version = ""; o.Workspace = "" })
-	if want := "kod dev · ollama/(default model) · mode ask\n\n"; out != want {
+	if want := "thane dev · ollama/(default model) · mode ask\n\n"; out != want {
 		t.Fatalf("got %q want %q", out, want)
 	}
 }
@@ -46,7 +46,7 @@ func TestREPLRunStreamsAndShowsStatus(t *testing.T) {
 		return nil
 	}
 	out := runScript(t, eng, nil, "  world  ", "", "   ")
-	want := "kod 1.0 · fake/m1 · mode ask · /work\n" +
+	want := "thane 1.0 · fake/m1 · mode ask · /work\n" +
 		"hello world\n" +
 		"tokens 100 in · 20 out · context 1% of 10k\n" +
 		"\n"
@@ -247,9 +247,9 @@ func TestRunOnceSplitsOutput(t *testing.T) {
 		call := tools.Call{ID: "c1", Name: "read_file"}
 		pv := tools.Preview{Summary: "read go.mod"}
 		obs.OnToolStart(call, pv)
-		obs.OnToolEnd(call, pv, tools.Result{Output: "module kod\n"})
-		obs.OnStreamEvent(text("The module is kod."))
-		obs.OnResponse(endResp("The module is \x1b[1mkod."))
+		obs.OnToolEnd(call, pv, tools.Result{Output: "module thane\n"})
+		obs.OnStreamEvent(text("The module is thane."))
+		obs.OnResponse(endResp("The module is \x1b[1mthane."))
 		eng.stats = core.Stats{Requests: 2, Usage: llm.Usage{InputTokens: 500, OutputTokens: 40}}
 		return nil
 	}
@@ -259,10 +259,10 @@ func TestRunOnceSplitsOutput(t *testing.T) {
 	if err := RunOnce(context.Background(), o, "what module?"); err != nil {
 		t.Fatal(err)
 	}
-	if got, want := out.String(), "The module is ^[[1mkod.\n"; got != want {
+	if got, want := out.String(), "The module is ^[[1mthane.\n"; got != want {
 		t.Fatalf("stdout %q want %q", got, want)
 	}
-	wantErr := "thinking…\nLet me check.\n● read_file read go.mod\n  module kod\ntokens 500 in · 40 out\n"
+	wantErr := "thinking…\nLet me check.\n● read_file read go.mod\n  module thane\ntokens 500 in · 40 out\n"
 	if got := errOut.String(); got != wantErr {
 		t.Fatalf("stderr %q want %q", got, wantErr)
 	}
@@ -370,7 +370,7 @@ func TestShortPathAndIsTerminal(t *testing.T) {
 	t.Setenv("HOME", home)
 	for in, want := range map[string]string{
 		home:                 "~",
-		home + "/src/kod":    "~/src/kod",
+		home + "/src/thane":  "~/src/thane",
 		home + "x/elsewhere": home + "x/elsewhere",
 		"/work":              "/work",
 	} {

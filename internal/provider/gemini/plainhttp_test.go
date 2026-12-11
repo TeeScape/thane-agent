@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
 func TestNewRefusesKeyOverPlainHTTP(t *testing.T) {

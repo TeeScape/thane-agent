@@ -14,7 +14,7 @@ import (
 	"regexp"
 	"strings"
 
-	"kod/internal/tools"
+	"thane/internal/tools"
 )
 
 const (
@@ -811,7 +811,7 @@ var extraSecretNames = setOf(".bash_history", ".zsh_history", ".sh_history", ".p
 	".gitconfig")
 
 // extraSecretDirs are folded (see fold), like the paths compared with them.
-var extraSecretDirs = []string{"/.config/gh/", "/.config/kod/", "/library/keychains/", "/.password-store/",
+var extraSecretDirs = []string{"/.config/gh/", "/.config/thane/", "/library/keychains/", "/.password-store/",
 	"/.config/git/"}
 
 // secretFile reports whether a word names, or contains a part naming, a

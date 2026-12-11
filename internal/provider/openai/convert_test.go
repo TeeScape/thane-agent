@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
 func text(s string) llm.Block { return llm.Block{Type: llm.BlockText, Text: s} }
@@ -39,7 +39,7 @@ func sameJSON(t *testing.T, got []byte, want string) {
 }
 
 func TestConvertMessages(t *testing.T) {
-	longID := "toolu_" + strings.Repeat("x", 50) // 56 chars: fine for kod, too long for OpenAI
+	longID := "toolu_" + strings.Repeat("x", 50) // 56 chars: fine for thane, too long for OpenAI
 	mapped := wireID(longID)
 
 	tests := []struct {

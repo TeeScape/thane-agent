@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
 // Meta keys this adapter reads and writes on llm.Block. Keys of other
@@ -25,7 +25,7 @@ const (
 // user's.
 const placeholderFirstUser = "(continuing an earlier conversation)"
 
-// ---- wire types for the request body (only the fields kod uses) ----
+// ---- wire types for the request body (only the fields thane uses) ----
 
 type cacheControl struct {
 	Type string `json:"type"`

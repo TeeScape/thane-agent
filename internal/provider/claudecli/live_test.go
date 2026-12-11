@@ -8,16 +8,16 @@ import (
 	"time"
 	"unicode"
 
-	"kod/internal/llm"
+	"thane/internal/llm"
 )
 
 // TestLive runs the real claude binary once with a one-word prompt. It
-// spends Claude Code subscription quota, so it only runs with KOD_LIVE=1.
+// spends Claude Code subscription quota, so it only runs with THANE_LIVE=1.
 //
-//	KOD_LIVE=1 go test -run TestLive -v ./internal/provider/claudecli/
+//	THANE_LIVE=1 go test -run TestLive -v ./internal/provider/claudecli/
 func TestLive(t *testing.T) {
-	if os.Getenv("KOD_LIVE") != "1" {
-		t.Skip("set KOD_LIVE=1 to run (uses the logged-in claude and spends quota)")
+	if os.Getenv("THANE_LIVE") != "1" {
+		t.Skip("set THANE_LIVE=1 to run (uses the logged-in claude and spends quota)")
 	}
 	p, err := New(llm.ProviderConfig{Name: "claude-code", Type: "claude-cli", Model: "haiku"})
 	if err != nil {
