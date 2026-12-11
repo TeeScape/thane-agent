@@ -1,12 +1,9 @@
 <p align="center">
-  <img src="assets/logo.png" alt="thane logo" width="160">
+  <img src="assets/social-preview.png" alt="thane: A terminal coding agent that answers to you. OpenAI, Anthropic, Gemini, Ollama, Claude Code" width="100%">
 </p>
 
-<h1 align="center">thane</h1>
-
 <p align="center">
-  <b>A terminal coding agent that answers to you.</b><br>
-  Any model: OpenAI · Anthropic · Gemini · Ollama · Claude Code. Every action passes your permission gate.
+  <b>Any model. Every action passes your permission gate.</b>
 </p>
 
 <p align="center">
