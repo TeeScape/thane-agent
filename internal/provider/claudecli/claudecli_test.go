@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 // The fake claude is a shell script. It records its arguments (NUL

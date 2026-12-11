@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 // TestLiveToolRoundTrip talks to a real Ollama server (THANE_LIVE=1).

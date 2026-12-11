@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"thane/internal/tools"
+	"github.com/TeeScape/thane-agent/internal/tools"
 )
 
 // protectThaneDirs registers thane's own directories with the file tools as

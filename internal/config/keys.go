@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 // maxKeyOutput bounds what api_key_cmd may print.

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 func testIDs(n int) string { return fmt.Sprintf("call_%d", n) }

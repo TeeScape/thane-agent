@@ -6,7 +6,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"thane/internal/tools"
+	"github.com/TeeScape/thane-agent/internal/tools"
 )
 
 // bashPreviewFor builds the preview the bash tool gives cmd: the summary is

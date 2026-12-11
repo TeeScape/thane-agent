@@ -10,11 +10,11 @@ import (
 	"strings"
 	"testing"
 
-	"thane/internal/agent"
-	"thane/internal/config"
-	"thane/internal/provider/ollama"
-	"thane/internal/tools"
-	"thane/internal/ui"
+	"github.com/TeeScape/thane-agent/internal/agent"
+	"github.com/TeeScape/thane-agent/internal/config"
+	"github.com/TeeScape/thane-agent/internal/provider/ollama"
+	"github.com/TeeScape/thane-agent/internal/tools"
+	"github.com/TeeScape/thane-agent/internal/ui"
 )
 
 // F3: an ollama entry without context_window gives the agent the window

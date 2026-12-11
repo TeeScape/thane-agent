@@ -7,7 +7,7 @@ import (
 	"encoding/json"
 	"strings"
 
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 // Wire types for POST /chat/completions. Only the fields thane uses.

@@ -10,7 +10,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"thane/internal/tools"
+	"github.com/TeeScape/thane-agent/internal/tools"
 )
 
 func TestNewOrderAndSpecs(t *testing.T) {

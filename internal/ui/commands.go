@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"thane/internal/core"
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/core"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 // helpText lists the slash commands for /help.

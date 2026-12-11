@@ -19,8 +19,8 @@ import (
 	"sync"
 	"time"
 
-	"thane/internal/core"
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/core"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 // fileVersion is written into every session file.

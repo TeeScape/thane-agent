@@ -12,8 +12,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"thane/internal/llm"
-	"thane/internal/tools"
+	"github.com/TeeScape/thane-agent/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/tools"
 )
 
 const (

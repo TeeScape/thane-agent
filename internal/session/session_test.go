@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 // clock returns a fake time source starting at t0 and advancing one minute

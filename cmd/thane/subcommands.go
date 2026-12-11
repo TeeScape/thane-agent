@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"thane/internal/config"
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/config"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 // doctorTimeout bounds each provider's endpoint check.

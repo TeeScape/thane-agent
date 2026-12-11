@@ -9,7 +9,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 // Risk classifies what a call can do; the permission mode decides which

@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 // Cancellation must return promptly and kill claude's whole process group,

@@ -11,7 +11,7 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 // maxResponseBytes bounds the text, thinking and tool input one response

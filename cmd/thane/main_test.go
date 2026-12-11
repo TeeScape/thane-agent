@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"thane/internal/config"
-	"thane/internal/core"
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/config"
+	"github.com/TeeScape/thane-agent/internal/core"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 func TestParseArgs(t *testing.T) {

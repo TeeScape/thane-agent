@@ -3,13 +3,13 @@ package main
 import (
 	"fmt"
 
-	"thane/internal/config"
-	"thane/internal/llm"
-	"thane/internal/provider/anthropic"
-	"thane/internal/provider/claudecli"
-	"thane/internal/provider/gemini"
-	"thane/internal/provider/ollama"
-	"thane/internal/provider/openai"
+	"github.com/TeeScape/thane-agent/internal/config"
+	"github.com/TeeScape/thane-agent/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/provider/anthropic"
+	"github.com/TeeScape/thane-agent/internal/provider/claudecli"
+	"github.com/TeeScape/thane-agent/internal/provider/gemini"
+	"github.com/TeeScape/thane-agent/internal/provider/ollama"
+	"github.com/TeeScape/thane-agent/internal/provider/openai"
 )
 
 // constructors maps a provider entry's "type" to its adapter. This is the

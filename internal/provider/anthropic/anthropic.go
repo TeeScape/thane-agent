@@ -31,7 +31,7 @@ import (
 	"sync"
 	"time"
 
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 // DefaultModel is used when the configuration names no model.

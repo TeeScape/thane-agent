@@ -10,8 +10,8 @@ import (
 	"strings"
 	"sync"
 
-	"thane/internal/core"
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/core"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 // repl is the state of one interactive session.

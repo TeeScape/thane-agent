@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"thane/internal/core"
+	"github.com/TeeScape/thane-agent/internal/core"
 )
 
 // script is a source that replays recorded terminal input. An empty chunk

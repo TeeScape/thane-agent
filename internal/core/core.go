@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"time"
 
-	"thane/internal/llm"
-	"thane/internal/tools"
+	"github.com/TeeScape/thane-agent/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/tools"
 )
 
 // Mode is the permission mode: which tool risks run without asking.

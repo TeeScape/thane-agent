@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"thane/internal/tools"
+	"github.com/TeeScape/thane-agent/internal/tools"
 )
 
 func newTool(t *testing.T) (tools.Tool, *tools.Workspace) {

@@ -33,7 +33,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 // DefaultModel is used when the config names no model. It is the Flash

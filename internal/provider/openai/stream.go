@@ -9,7 +9,7 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 // maxResponseBytes bounds the text, reasoning and tool arguments one

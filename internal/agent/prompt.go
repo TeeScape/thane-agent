@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"thane/internal/tools"
+	"github.com/TeeScape/thane-agent/internal/tools"
 )
 
 // MaxInstructionChars caps each instruction file included in the system

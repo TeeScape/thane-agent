@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"thane/internal/tools"
+	"github.com/TeeScape/thane-agent/internal/tools"
 )
 
 // env is a workspace in a temp dir with the file tools bound to it.

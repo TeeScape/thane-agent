@@ -14,7 +14,7 @@ import (
 	"regexp"
 	"strings"
 
-	"thane/internal/tools"
+	"github.com/TeeScape/thane-agent/internal/tools"
 )
 
 const (

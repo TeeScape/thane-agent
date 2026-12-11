@@ -22,7 +22,7 @@ import (
 	"sync"
 	"time"
 
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 // DefaultModel is empty: --model is omitted and Claude Code picks its own

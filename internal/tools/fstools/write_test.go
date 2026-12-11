@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"thane/internal/tools"
+	"github.com/TeeScape/thane-agent/internal/tools"
 )
 
 func mode(t *testing.T, p string) os.FileMode {

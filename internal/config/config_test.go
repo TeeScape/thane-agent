@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"thane/internal/core"
+	"github.com/TeeScape/thane-agent/internal/core"
 )
 
 // TestMain makes every test hermetic: no test reads the real environment,

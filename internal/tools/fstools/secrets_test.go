@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"thane/internal/tools"
+	"github.com/TeeScape/thane-agent/internal/tools"
 )
 
 // Names that case-insensitive file systems open as a secret (default APFS

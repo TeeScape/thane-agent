@@ -10,7 +10,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 // stream assembles one response from the chunks of /api/chat and emits

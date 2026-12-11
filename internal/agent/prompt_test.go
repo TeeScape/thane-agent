@@ -9,8 +9,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"thane/internal/core"
-	"thane/internal/tools"
+	"github.com/TeeScape/thane-agent/internal/core"
+	"github.com/TeeScape/thane-agent/internal/tools"
 )
 
 func write(t *testing.T, path, content string) {

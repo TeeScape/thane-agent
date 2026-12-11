@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"thane/internal/core"
-	"thane/internal/llm"
-	"thane/internal/tools"
+	"github.com/TeeScape/thane-agent/internal/core"
+	"github.com/TeeScape/thane-agent/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/tools"
 )
 
 // runCmds runs the REPL over lines followed by /exit and returns the

@@ -33,7 +33,7 @@ import (
 	"sync"
 	"time"
 
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 // DefaultModel is used when the config names no model. OpenAI's models page

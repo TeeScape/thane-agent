@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 func TestConvertMessages(t *testing.T) {

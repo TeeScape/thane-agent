@@ -12,9 +12,9 @@ import (
 	"strings"
 	"time"
 
-	"thane/internal/core"
-	"thane/internal/llm"
-	"thane/internal/tools"
+	"github.com/TeeScape/thane-agent/internal/core"
+	"github.com/TeeScape/thane-agent/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/tools"
 )
 
 // DefaultMaxSteps is the number of model calls one Run may make when

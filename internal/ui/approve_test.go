@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"thane/internal/core"
-	"thane/internal/tools"
+	"github.com/TeeScape/thane-agent/internal/core"
+	"github.com/TeeScape/thane-agent/internal/tools"
 )
 
 var (

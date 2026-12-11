@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"thane/internal/llm"
-	"thane/internal/session"
+	"github.com/TeeScape/thane-agent/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/session"
 )
 
 // TestReportFork: -c / -resume of a session held by another live thane

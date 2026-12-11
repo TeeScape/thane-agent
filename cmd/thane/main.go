@@ -25,16 +25,16 @@ import (
 	"syscall"
 	"time"
 
-	"thane/internal/agent"
-	"thane/internal/config"
-	"thane/internal/core"
-	"thane/internal/llm"
-	"thane/internal/session"
-	"thane/internal/tools"
-	"thane/internal/tools/fstools"
-	"thane/internal/tools/shell"
-	"thane/internal/ui"
-	"thane/internal/ui/lineedit"
+	"github.com/TeeScape/thane-agent/internal/agent"
+	"github.com/TeeScape/thane-agent/internal/config"
+	"github.com/TeeScape/thane-agent/internal/core"
+	"github.com/TeeScape/thane-agent/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/session"
+	"github.com/TeeScape/thane-agent/internal/tools"
+	"github.com/TeeScape/thane-agent/internal/tools/fstools"
+	"github.com/TeeScape/thane-agent/internal/tools/shell"
+	"github.com/TeeScape/thane-agent/internal/ui"
+	"github.com/TeeScape/thane-agent/internal/ui/lineedit"
 )
 
 // version is printed by `thane version` and in the REPL banner.

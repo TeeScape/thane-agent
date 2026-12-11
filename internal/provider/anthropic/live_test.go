@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 // TestLive makes two tiny real calls (a tool call and its answer). It runs

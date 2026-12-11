@@ -17,7 +17,7 @@ import (
 	"testing"
 	"time"
 
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 const testKey = "sk-ant-test-0123456789abcdef"

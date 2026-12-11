@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 // Live tests talk to the real API. They run only with THANE_LIVE=1 and a key

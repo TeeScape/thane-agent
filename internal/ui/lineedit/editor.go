@@ -17,7 +17,7 @@ import (
 	"strings"
 	"sync"
 
-	"thane/internal/core"
+	"github.com/TeeScape/thane-agent/internal/core"
 )
 
 // Editor reads lines with editing and history. When in and out are not

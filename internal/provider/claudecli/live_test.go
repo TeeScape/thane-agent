@@ -8,7 +8,7 @@ import (
 	"time"
 	"unicode"
 
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 // TestLive runs the real claude binary once with a one-word prompt. It

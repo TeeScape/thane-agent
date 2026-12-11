@@ -13,9 +13,9 @@ import (
 	"io"
 	"os"
 
-	"thane/internal/core"
-	"thane/internal/llm"
-	"thane/internal/tools"
+	"github.com/TeeScape/thane-agent/internal/core"
+	"github.com/TeeScape/thane-agent/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/tools"
 )
 
 // Options configures the REPL, the one-shot mode, the printer and the

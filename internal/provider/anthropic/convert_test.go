@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 // normJSON re-encodes JSON so two documents compare equal regardless of key

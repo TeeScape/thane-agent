@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"thane/internal/tools"
+	"github.com/TeeScape/thane-agent/internal/tools"
 )
 
 // A FIFO must be refused, not opened: opening it would block forever.

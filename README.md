@@ -24,9 +24,16 @@ model อ่าน แก้ และค้นไฟล์ในโฟลเด
 
 ### Build
 
-ต้องมี Go 1.23 ขึ้นไป
+ต้องมี Go 1.23 ขึ้นไป ติดตั้งตรงจาก GitHub:
 
 ```sh
+go install github.com/TeeScape/thane-agent/cmd/thane@latest
+```
+
+หรือ build จาก source:
+
+```sh
+git clone https://github.com/TeeScape/thane-agent.git && cd thane-agent
 go build -o bin/thane ./cmd/thane
 go test ./...        # test ทั้งหมดรันแบบ offline ไม่ต้องมี API key
 ```
@@ -218,9 +225,16 @@ goes through thane's permission gate first.
 
 ### Build
 
-Requires Go 1.23 or newer.
+Requires Go 1.23 or newer. Install straight from GitHub:
 
 ```sh
+go install github.com/TeeScape/thane-agent/cmd/thane@latest
+```
+
+Or build from source:
+
+```sh
+git clone https://github.com/TeeScape/thane-agent.git && cd thane-agent
 go build -o bin/thane ./cmd/thane
 go test ./...        # every test runs offline; no API keys needed
 ```

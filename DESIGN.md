@@ -36,7 +36,7 @@ first requirement.
 
 | Path | What | Written by |
 |---|---|---|
-| `go.mod` | `module thane`, `go 1.23` | contract (do not edit) |
+| `go.mod` | `module github.com/TeeScape/thane-agent`, `go 1.23` | contract (do not edit) |
 | `internal/llm/` | `types.go` conversation model + `Provider`; `httpx.go` HTTP client, retry `Do`, `APIError`, `Redact`; `sse.go` `ReadSSE`, `ReadNDJSON`; `NoRedirect` | contract (do not edit) |
 | `internal/tools/tool.go`, `workspace.go` | `Tool`, `Preview`, `Risk`, `Registry`, `Decode`, `Truncate`, `Schema`, `Workspace`, `IsSensitive`, `FoldName`, `AddSensitiveDir` | contract (do not edit) |
 | `internal/core/` | `Mode`, `Approver`, `Observer`, `Engine`, `LineReader`, `Sessions` | contract (do not edit) |

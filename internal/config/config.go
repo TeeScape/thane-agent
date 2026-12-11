@@ -23,7 +23,7 @@ import (
 	"strings"
 	"time"
 
-	"thane/internal/core"
+	"github.com/TeeScape/thane-agent/internal/core"
 )
 
 // Provider types understood by thane (the "type" field of a provider entry).

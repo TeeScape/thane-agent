@@ -10,7 +10,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 // The claude CLI runs with its built-in tools switched off, so thane's tools

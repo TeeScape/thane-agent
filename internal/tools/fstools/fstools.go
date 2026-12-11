@@ -32,7 +32,7 @@ import (
 	"sync"
 	"time"
 
-	"thane/internal/tools"
+	"github.com/TeeScape/thane-agent/internal/tools"
 )
 
 // New returns the file tools bound to ws, in the documented order:

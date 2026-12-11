@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"thane/internal/tools"
+	"github.com/TeeScape/thane-agent/internal/tools"
 )
 
 // outputLines returns the non-note lines of a tool output.

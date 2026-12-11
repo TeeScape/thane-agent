@@ -7,7 +7,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 // chunk is one SSE data payload: a GenerateContentResponse, or an error.

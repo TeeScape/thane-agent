@@ -11,8 +11,8 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"thane/internal/core"
-	"thane/internal/tools"
+	"github.com/TeeScape/thane-agent/internal/core"
+	"github.com/TeeScape/thane-agent/internal/tools"
 )
 
 // newFile120 is a write_file call creating a 120-line script whose payload

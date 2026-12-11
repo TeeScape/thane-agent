@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 // newTestProvider builds a provider for url with fast retries.

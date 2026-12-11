@@ -9,9 +9,9 @@ import (
 	"os"
 	"testing"
 
-	"thane/internal/core"
-	"thane/internal/llm"
-	"thane/internal/tools"
+	"github.com/TeeScape/thane-agent/internal/core"
+	"github.com/TeeScape/thane-agent/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/tools"
 )
 
 // fakeProvider is an llm.Provider that is never called to stream.

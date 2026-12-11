@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"thane/internal/tools"
+	"github.com/TeeScape/thane-agent/internal/tools"
 )
 
 func testWorkspace(t *testing.T) *tools.Workspace {

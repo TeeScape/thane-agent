@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"thane/internal/core"
-	"thane/internal/llm"
-	"thane/internal/tools"
+	"github.com/TeeScape/thane-agent/internal/core"
+	"github.com/TeeScape/thane-agent/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/tools"
 )
 
 func text(s string) llm.Event     { return llm.Event{Type: llm.EventTextDelta, Text: s} }

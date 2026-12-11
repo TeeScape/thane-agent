@@ -29,7 +29,7 @@ import (
 	"sync"
 	"time"
 
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 // DefaultModel is empty: when no model is configured, the first installed

@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 // Meta keys this adapter reads and writes on llm.Block. Keys of other

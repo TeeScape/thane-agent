@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 func TestParseTextToolCalls(t *testing.T) {

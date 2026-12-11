@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 func TestNewRefusesKeyOverPlainHTTP(t *testing.T) {

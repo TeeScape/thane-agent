@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"strings"
 
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 // Small local models sometimes write a tool call as text instead of using

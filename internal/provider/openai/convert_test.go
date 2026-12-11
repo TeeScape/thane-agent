@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 func text(s string) llm.Block { return llm.Block{Type: llm.BlockText, Text: s} }

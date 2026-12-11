@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"strings"
 
-	"thane/internal/llm"
+	"github.com/TeeScape/thane-agent/internal/llm"
 )
 
 // metaSignature is the Block.Meta key holding a part's thought signature.
