@@ -1,6 +1,40 @@
-# thane
+<p align="center">
+  <img src="assets/logo.png" alt="thane logo" width="160">
+</p>
 
-[ภาษาไทย](#ภาษาไทย) · [English](#english)
+<h1 align="center">thane</h1>
+
+<p align="center">
+  <b>A terminal coding agent that answers to you.</b><br>
+  Any model: OpenAI · Anthropic · Gemini · Ollama · Claude Code. Every action passes your permission gate.
+</p>
+
+<p align="center">
+  <a href="https://github.com/TeeScape/thane-agent/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/TeeScape/thane-agent?color=c9a227&label=release"></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-0f1f3d"></a>
+  <img alt="Go" src="https://img.shields.io/badge/Go-1.23%2B-00ADD8?logo=go&logoColor=white">
+  <img alt="Dependencies" src="https://img.shields.io/badge/dependencies-0-success">
+  <img alt="Platforms" src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Raspberry%20Pi-lightgrey">
+</p>
+
+<p align="center">
+  <a href="#ภาษาไทย">ภาษาไทย</a> · <a href="#english">English</a> · <a href="https://github.com/TeeScape/thane-agent/releases/latest">Download</a>
+</p>
+
+---
+
+|  |  |
+|---|---|
+| **Bring any model** | OpenAI and compatible servers, Anthropic, Gemini, local Ollama, or your logged-in Claude Code. Switch mid-session with `/provider`. |
+| **You hold the gate** | Four modes: `readonly`, `ask`, `auto-edit`, `yolo`. Secret files and dangerous commands always ask, even in `yolo`. |
+| **Zero dependencies** | Go standard library only: one static binary and no third-party code to trust. |
+| **Keys stay home** | Keys are redacted from every error and never follow a redirect to another host. No telemetry. |
+
+```sh
+go install github.com/TeeScape/thane-agent/cmd/thane@latest
+thane doctor            # check providers and keys (never prints a key)
+thane                   # start a session in the current folder
+```
 
 ---
 
@@ -22,9 +56,12 @@
 model อ่าน แก้ และค้นไฟล์ในโฟลเดอร์ที่เปิด thane ได้ และรันคำสั่ง shell ได้
 ทุกอย่างที่มีผลข้างเคียงต้องผ่านด่านขออนุญาตของ thane ก่อน
 
-### Build
+### ติดตั้ง
 
-ต้องมี Go 1.23 ขึ้นไป ติดตั้งตรงจาก GitHub:
+ดาวน์โหลดไฟล์สำเร็จรูปจากหน้า [Releases](https://github.com/TeeScape/thane-agent/releases/latest)
+(macOS, Linux, Raspberry Pi) เช็กกับ `SHA256SUMS` แล้วแตกไฟล์ใส่ไว้ใน `PATH`
+
+หรือถ้ามี Go 1.23 ขึ้นไป ติดตั้งตรงจาก GitHub:
 
 ```sh
 go install github.com/TeeScape/thane-agent/cmd/thane@latest
@@ -228,9 +265,13 @@ The model can read, edit and search files in the directory where you
 started thane, and it can run shell commands. Every action with side effects
 goes through thane's permission gate first.
 
-### Build
+### Install
 
-Requires Go 1.23 or newer. Install straight from GitHub:
+Download a prebuilt archive from [Releases](https://github.com/TeeScape/thane-agent/releases/latest)
+(macOS, Linux, Raspberry Pi), check it against `SHA256SUMS`, and put `thane`
+on your `PATH`.
+
+Or, with Go 1.23 or newer, install straight from GitHub:
 
 ```sh
 go install github.com/TeeScape/thane-agent/cmd/thane@latest
