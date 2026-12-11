@@ -27,10 +27,11 @@ jobs:
           - os: ubuntu-latest
             go: "1.23"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version: ${{ matrix.go }}
+          cache: false # no go.sum: standard library only
       - name: gofmt
         run: |
           out=$(gofmt -l .)
@@ -56,10 +57,11 @@ jobs:
       GOARCH: ${{ matrix.goarch }}
       GOARM: ${{ matrix.goarm }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version: stable
+          cache: false # no go.sum: standard library only
       - run: go vet ./...
       - run: go build -trimpath -o thane ./cmd/thane
       # Compile the tests too, so a platform-only break shows up here.
@@ -69,10 +71,11 @@ jobs:
     name: smoke (linux/arm64 binary)
     runs-on: ubuntu-24.04-arm
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version: stable
+          cache: false # no go.sum: standard library only
       - name: build and run
         env:
           CGO_ENABLED: "0"
