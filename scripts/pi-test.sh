@@ -27,6 +27,21 @@ bad()  { printf 'FAIL  %s\n' "$1"; fail=$((fail+1)); }
 skp()  { printf 'SKIP  %s\n' "$1"; skip=$((skip+1)); }
 info() { printf '      %s\n' "$1"; }
 
+# now_ms prints a clock in milliseconds: exact on bash 5 (EPOCHREALTIME),
+# whole seconds on older shells such as macOS bash 3.2.
+now_ms() {
+  if [ -n "${EPOCHREALTIME:-}" ]; then
+    local t="${EPOCHREALTIME/[.,]/}"; echo $((10#$t / 1000))
+  else
+    echo $(( $(date +%s) * 1000 ))
+  fi
+}
+# secs MS prints a duration such as 12.3s (or 12s when the clock is coarse).
+secs() {
+  if [ -n "${EPOCHREALTIME:-}" ]; then printf '%d.%ds' $(($1 / 1000)) $(($1 % 1000 / 100)); else printf '%ds' $(($1 / 1000)); fi
+}
+START=$(now_ms)
+
 sha256() {
   if command -v sha256sum >/dev/null 2>&1; then sha256sum "$@"; else shasum -a 256 "$@"; fi
 }
@@ -63,8 +78,10 @@ if curl -fsSL -o "$T/SHA256SUMS" "$BASE/SHA256SUMS"; then ok "SHA256SUMS"; else 
 
 for t in $targets; do
   f="thane_${VERSION}_${t}.tar.gz"
+  t0=$(now_ms)
   if ! curl -fsSL -o "$T/$f" "$BASE/$f"; then bad "$f download"; continue; fi
-  if (cd "$T" && grep " $f\$" SHA256SUMS | sha256 -c - >/dev/null 2>&1); then ok "$f checksum"; else bad "$f checksum"; continue; fi
+  dl=$(( $(now_ms) - t0 ))
+  if (cd "$T" && grep " $f\$" SHA256SUMS | sha256 -c - >/dev/null 2>&1); then ok "$f checksum  [download $(secs $dl)]"; else bad "$f checksum"; continue; fi
   mkdir -p "$T/$t" && tar -xzf "$T/$f" -C "$T/$t" --strip-components=1
   for want in thane LICENSE NOTICE README.md; do
     [ -e "$T/$t/$want" ] || bad "$f is missing $want"
@@ -82,8 +99,10 @@ echo "== offline checks ($main)"
 th help >/dev/null 2>&1 && ok "help" || bad "help"
 if th init >/dev/null 2>&1 && [ -s "$T/home/.config/thane/config.json" ]; then ok "init writes config"; else bad "init"; fi
 th -mode nonsense >/dev/null 2>&1; [ $? -ne 0 ] && ok "bad -mode is refused" || bad "bad -mode accepted"
+t0=$(now_ms)
 th doctor >"$T/doctor.txt" 2>&1
-info "doctor exit $?:"; sed 's/^/        /' "$T/doctor.txt"
+rc=$?
+info "doctor exit $rc in $(secs $(( $(now_ms) - t0 ))):"; sed 's/^/        /' "$T/doctor.txt"
 
 # ollama_tool_model prints the first local Ollama model that can call tools.
 ollama_tool_model() {
@@ -118,16 +137,26 @@ if [ "${#args[@]}" -gt 0 ] || [ -n "${GEMINI_API_KEY:-}${ANTHROPIC_API_KEY:-}${O
 
   # live NAME MODE PROMPT CHECK: run one prompt, retry once (small local
   # models sometimes answer with nothing), then call the CHECK function.
+  # Each line ends with the time of every try, and with how many times thane
+  # waited and retried a request (HTTP 429/5xx), which is where slow runs on
+  # free API tiers usually go.
   live() {
-    local name="$1" mode="$2" prompt="$3" check="$4" try out
+    local name="$1" mode="$2" prompt="$3" check="$4" try out t0 ms times="" waits=0 n
     for try in 1 2; do
+      t0=$(now_ms)
       out="$(th -p -mode "$mode" ${args[@]+"${args[@]}"} -max-steps 6 "$prompt" 2>&1)"
+      ms=$(( $(now_ms) - t0 )); live_ms=$((live_ms + ms))
+      times="${times:+$times, }$(secs $ms)"
+      n=$(printf '%s\n' "$out" | grep -c 'retrying in'); waits=$((waits + n))
       if "$check" "$out"; then
-        ok "$name$([ "$try" = 2 ] && echo ' (2nd try)')"; return
+        ok "$name$([ "$try" = 2 ] && echo ' (2nd try)')  [$times$([ "$waits" -gt 0 ] && echo "; $waits request retries")]"
+        return
       fi
     done
-    bad "$name"; info "last output:"; printf '%s\n' "$out" | tail -15 | sed 's/^/        /'
+    bad "$name  [$times$([ "$waits" -gt 0 ] && echo "; $waits request retries")]"
+    info "last output:"; printf '%s\n' "$out" | tail -15 | sed 's/^/        /'
   }
+  live_ms=0
   saw_word()  { printf '%s' "$1" | grep -q "$word"; }
   saw_arch()  { printf '%s' "$1" | grep -q "$(uname -m)"; }
   file_made() { [ "$(cat "$T/work/made.txt" 2>/dev/null)" = "$word" ]; }
@@ -140,8 +169,9 @@ if [ "${#args[@]}" -gt 0 ] || [ -n "${GEMINI_API_KEY:-}${ANTHROPIC_API_KEY:-}${O
     "Create a file named made.txt in the current directory containing exactly the text $word and nothing else." file_made
 
   if ls "$T/home/.local/share/thane" >/dev/null 2>&1 && [ -n "$(ls -A "$T/home/.local/share/thane")" ]; then ok "session saved"; else bad "no session data written"; fi
+  info "model time: $(secs $live_ms)"
 fi
 
 echo
-echo "== result: $pass passed, $fail failed, $skip skipped"
+echo "== result: $pass passed, $fail failed, $skip skipped in $(secs $(( $(now_ms) - START )))"
 [ "$fail" -eq 0 ]
