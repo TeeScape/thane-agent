@@ -1,0 +1,412 @@
+# kod
+
+[ภาษาไทย](#ภาษาไทย) · [English](#english)
+
+---
+
+## ภาษาไทย
+
+### kod คืออะไร
+
+`kod` เป็น coding agent บน terminal เขียนใหม่ทั้งหมดด้วย Go
+ใช้แค่ standard library ไม่มี dependency ภายนอก
+เลือก model backend ได้เอง:
+
+- **OpenAI** และ server ที่ใช้ API แบบ OpenAI ได้
+- **Anthropic Claude API**
+- **Google Gemini**
+- **Ollama** ที่รันในเครื่อง
+- **Claude Code** คือ `claude` CLI ที่ login ไว้แล้ว ใช้แค่เป็น model
+  ส่วน tool และการขออนุญาตยังเป็นของ kod
+
+model อ่าน แก้ และค้นไฟล์ในโฟลเดอร์ที่เปิด kod ได้ และรันคำสั่ง shell ได้
+ทุกอย่างที่มีผลข้างเคียงต้องผ่านด่านขออนุญาตของ kod ก่อน
+
+### Build
+
+ต้องมี Go 1.23 ขึ้นไป
+
+```sh
+go build -o bin/kod ./cmd/kod
+go test ./...        # test ทั้งหมดรันแบบ offline ไม่ต้องมี API key
+```
+
+### การใช้งาน
+
+```sh
+kod                          # เปิด REPL ในโฟลเดอร์ปัจจุบัน
+kod "อธิบายโปรเจกต์นี้"           # เปิด REPL แล้วส่งข้อความแรกเลย
+kod -p "รัน test แล้วสรุปผล"     # ตอบครั้งเดียวแล้วจบ คำตอบออก stdout
+git diff | kod -p            # -p ไม่มี argument จะอ่าน prompt จาก stdin
+kod -c                       # ทำต่อจาก session ล่าสุดของโฟลเดอร์นี้
+kod -resume 20261211-0033    # ทำต่อจาก session ที่ระบุ (ใช้ prefix ของ id ได้)
+kod init                     # สร้างไฟล์ config ตั้งต้น (ไม่เขียนทับไฟล์เดิม)
+kod doctor                   # ตรวจ config, key และ endpoint (ไม่แสดง key)
+kod version
+```
+
+flag: `-provider` `-model` `-mode` `-c` `-resume <id>` `-add-dir <dir>` (ใส่ซ้ำได้)
+`-config` `-no-color` `-max-steps`
+
+exit code: `0` สำเร็จ · `1` error · `3` โหมด `-p` หยุดเพราะครบ step limit ก่อนงานเสร็จ ·
+`130` ถูกขัดจังหวะด้วย Ctrl-C · `128+N` ได้ signal SIGTERM, SIGHUP หรือ SIGQUIT (`Ctrl-\`)
+
+คำสั่งใน REPL: `/help` `/provider [ชื่อ]` `/model [ชื่อ]` `/mode [mode]`
+`/clear` `/compact` `/usage` `/sessions` `/resume <id>` `/tools` `/exit`
+
+- Ctrl-C ระหว่าง agent ทำงาน: ยกเลิกเฉพาะงานนั้น
+- Ctrl-D: ออกจากโปรแกรม
+- ครบ step limit (`max_steps` หรือ `-max-steps`): ใน REPL จะขึ้นบรรทัดจางๆ ส่งข้อความต่อได้เลย
+  ใน `-p` จะ exit `3` และแนะนำให้เพิ่ม `-max-steps` หรือรัน `kod -c -p "continue"`
+- เปิด session เดียวกันจาก kod สองตัวพร้อมกัน (`-c`, `-resume`, `/resume`)
+  ตัวหลังจะทำต่อใน session ใหม่ที่ copy ประวัติมาและแจ้งให้รู้ ไม่มีตัวไหนเขียนทับของอีกตัว
+
+### Config
+
+ไฟล์ config อยู่ที่ `$KOD_CONFIG` ถ้าไม่มีใช้ `$XDG_CONFIG_HOME/kod/config.json`
+ถ้าไม่มีอีกใช้ `~/.config/kod/config.json`
+ถ้าไม่มีไฟล์ kod ใช้ค่าตั้งต้นในตัว ถ้าอยากได้ไฟล์ไว้แก้ให้รัน `kod init`
+
+```json
+{
+  "default_provider": "",
+  "mode": "ask",
+  "max_steps": 60,
+  "bash_timeout_sec": 120,
+  "show_thinking": false,
+  "providers": {
+    "anthropic":   {"type": "anthropic",  "model": "claude-opus-5-5",   "api_key_env": "ANTHROPIC_API_KEY", "context_window": 200000},
+    "openai":      {"type": "openai",     "model": "",                  "api_key_env": "OPENAI_API_KEY",    "context_window": 272000},
+    "gemini":      {"type": "gemini",     "model": "gemini-flash-latest", "api_key_env": "GEMINI_API_KEY",    "context_window": 1000000},
+    "ollama":      {"type": "ollama",     "model": "",  "base_url": "http://127.0.0.1:11434", "context_window": 16384},
+    "claude-code": {"type": "claude-cli", "model": "",                  "context_window": 200000}
+  }
+}
+```
+
+- entry ที่ชื่อตรงกับค่าตั้งต้นจะแทนที่ค่าตั้งต้นทั้ง entry ตั้งชื่อใหม่เพิ่มได้
+  เช่น `"lmstudio": {"type": "openai", "base_url": "http://127.0.0.1:1234/v1", "model": "..."}`
+- key หาตามลำดับนี้
+  - `api_key_env` คือชื่อตัวแปร environment
+  - `api_key_cmd` คือคำสั่งแบบ argv รันโดยไม่ผ่าน shell timeout 10 วินาที
+    เช่น `["security","find-generic-password","-s","kod-openai","-w"]` สำหรับ Keychain ของ macOS
+  - `api_key` คือใส่ key ในไฟล์ตรงๆ (ไม่แนะนำ kod จะเตือนถ้าไฟล์อ่านได้โดยคนอื่น)
+- gemini ลอง `$GOOGLE_API_KEY` เป็นตัวสุดท้าย
+- `max_tokens` และ `extra` เป็นตัวเลือกเฉพาะ adapter ดู doc ของแต่ละ package
+  เช่น `reasoning_effort`, `thinking`, `think`, `claude_bin`
+- ไม่ได้ระบุ `default_provider` จะเลือกตัวแรกที่ใช้ได้ตามลำดับ
+  anthropic → openai → gemini → claude-code → ollama
+- session และประวัติการพิมพ์เก็บที่ `$XDG_DATA_HOME/kod` หรือ `~/.local/share/kod`
+- entry ของ ollama ที่ไม่ได้ตั้ง `context_window` ใช้ 16384 ทั้งตอนส่ง `num_ctx` ให้ Ollama
+  และตอนคำนวณว่าเมื่อไรต้อง compact
+
+### Provider
+
+| ชื่อใน config | type | หมายเหตุ |
+|---|---|---|
+| `openai` | `openai` | Chat Completions ถ้าตั้ง `base_url` เป็น server ในเครื่อง ไม่ต้องมี key |
+| `anthropic` | `anthropic` | Messages API, prompt caching, extended thinking ผ่าน `extra` |
+| `gemini` | `gemini` | `streamGenerateContent` รองรับ thought signature ของ Gemini 3 |
+| `ollama` | `ollama` | `/api/chat` ในเครื่อง ถ้าไม่ระบุ model จะเลือก model ในเครื่องที่รองรับ tool ก่อน model cloud ของ Ollama เป็นตัวเลือกสุดท้ายและมีแจ้งให้รู้ |
+| `claude-code` | `claude-cli` | รัน `claude -p` แบบไม่มี tool ของ Claude Code ใช้ subscription ที่ login ไว้ |
+
+ข้อควรรู้:
+
+- Gemini ใช้ `gemini-flash-latest` เป็นค่าเริ่มต้น เพราะ key แบบ free tier
+  ใช้ `gemini-pro-latest` ไม่ได้ (quota เป็น 0) ถ้ามี key แบบเสียเงิน ใช้
+  `-model gemini-pro-latest` หรือแก้ `model` ใน config
+- model ของ Ollama ที่เล็กมากอาจตอบช้าบน CPU และเรียก tool ผิดได้บ้าง
+  kod รอได้นานเท่าที่ต้องรอจนกว่าจะกด Ctrl-C ถ้า model เขียน tool call เป็นข้อความ
+  kod จะรันให้เฉพาะ call ชุดสุดท้ายที่ไม่มีข้อความตามหลัง (call ที่เป็นตัวอย่างในคำอธิบายจะไม่ถูกรัน)
+- provider `claude-code` ต้อง login Claude Code ไว้ก่อน ถ้ายังไม่ login
+  kod จะบอกให้รัน `claude` ใน terminal แล้วพิมพ์ `/login` (หรือ `claude auth login`)
+  หรือเปลี่ยน provider ด้วย `/provider`
+
+### Permission mode
+
+| mode | อ่านไฟล์ | เขียน/แก้ไฟล์ | รันคำสั่ง |
+|---|---|---|---|
+| `readonly` | รันเลย | ปฏิเสธ | ปฏิเสธ |
+| `ask` (ค่าตั้งต้น) | รันเลย | ถามก่อน | ถามก่อน |
+| `auto-edit` | รันเลย | รันเลย | ถามก่อน |
+| `yolo` | รันเลย | รันเลย | รันเลย |
+
+- ตอนถาม ตอบได้ว่า `y` (ครั้งนี้), `a` (อนุญาตแบบเดียวกันตลอด session),
+  `n` (ไม่อนุญาต), `v` (ดู diff และ argument ทุกตัวแบบเต็มแล้วค่อยตอบ)
+  หรือพิมพ์คำแนะนำส่งกลับไปให้ model
+  - คำตอบตอนขออนุญาตไม่ถูกเก็บลงประวัติการพิมพ์
+  - คำสั่งที่มีช่องว่างหรือบรรทัดว่างยาวๆ จะแสดงเป็นจำนวน เช่น `⟨6000 spaces⟩`
+    เพื่อไม่ให้ซ่อนส่วนที่อันตรายไว้นอกจอ
+- "always" ของคำสั่ง shell ครอบคลุมเฉพาะรูปแบบที่ปลอดภัย เช่น `git log --oneline -5`
+  คำสั่งที่มี option ที่รันโปรแกรมอื่นได้, `$`, glob หรือ `npm install <ชื่อ package>` จะถามใหม่
+- งานที่แตะ secret หรือดูอันตราย kod จะถามทุกครั้งแม้ในโหมด `yolo` และไม่มีตัวเลือก "always"
+  เช่น `.env`, `~/.ssh`, `sudo`, `rm -rf ~`, `git push --force`, การเขียนใต้ `.git/`,
+  `git fetch --upload-pack=…`, `git config --global`, `export X_TOKEN=…`
+- `readonly` ปฏิเสธการเขียนและการรันคำสั่งทั้งหมด
+- ใน `-p` ไม่มีใครตอบคำถาม สิ่งที่ต้องขออนุญาตจะถูกปฏิเสธพร้อมบอกเหตุผล
+  ถ้าต้องการให้ทำได้ให้ใช้ `-mode auto-edit` หรือ `-mode yolo`
+
+### Security model
+
+- **ไม่มี dependency ภายนอก** มีแค่ Go standard library `go.mod` ไม่มี `require`
+- **ไม่มี telemetry** ติดต่อ network เฉพาะ endpoint ของ provider ที่เลือก
+  ยกเว้น `kod doctor` ซึ่งเช็กทุก provider ที่ตั้งไว้เพราะผู้ใช้สั่งเอง
+  kod ไม่ตาม HTTP redirect (3xx เป็น error) key จึงไม่ถูกส่งไป host อื่น
+  และ anthropic/gemini ไม่ยอมส่ง key ผ่าน `http://` ไป host ที่ไม่ใช่เครื่องตัวเอง
+- **key ไม่หลุด** ไม่ถูกพิมพ์ ไม่ถูกเขียนลง log, session หรือ error message
+  (มีการ redact) ไฟล์ session และ history เป็น `0600` อยู่ในโฟลเดอร์ `0700`
+- **จำกัดพื้นที่ไฟล์** file tool ใช้ได้แค่ในโฟลเดอร์ที่เปิด kod และโฟลเดอร์จาก `-add-dir`
+  มีการ resolve symlink ก่อนเช็ก จึงใช้ symlink ชี้ออกนอก workspace ไม่ได้
+  ต้องอ่านไฟล์ก่อนถึงจะเขียนทับได้
+- **ไฟล์ที่ดูเป็น secret** search tool จะข้ามไป ถ้าอ่านตรงๆ ต้องขออนุญาตเสมอ
+  เพราะเนื้อหาจะถูกส่งไปที่ provider
+  - เช่น `.env*`, `.envrc`, `.netrc`, `.npmrc`, `.pgpass`, `.git-credentials`, `.git/config`,
+    `id_rsa*`, `id_ed25519*`, `*.pem`, `*.key`, `*.tfvars`, `*.tfstate`, `.vault-token`,
+    `credentials` (และ `.json`/`.yaml`/`.toml`), ประวัติ shell (`.bash_history`, `.zsh_history`, `fish_history`, …)
+    และทุกอย่างใต้ `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.kube`, `~/.docker`, `~/.config/gcloud`,
+    `~/.config/gh`, `~/.password-store`, `~/Library/Keychains`
+  - โฟลเดอร์ config, session และประวัติการพิมพ์ของ kod เองก็นับเป็น secret
+    ถ้าเปิด kod ใน `$HOME` หรือในโฟลเดอร์ที่มีโฟลเดอร์เหล่านี้อยู่ kod จะเตือน
+  - เทียบชื่อแบบไม่สนตัวพิมพ์เล็กใหญ่เหมือน file system ของ macOS
+    `.SSH`, `id_rſa` และ `.ßh` นับเป็นชื่อเดียวกับ `.ssh`, `id_rsa`
+  - hard link ที่ชี้ไปไฟล์ secret ในโฟลเดอร์เดียวกันก็นับด้วย
+- **`.gitignore`** `list_dir`, `glob`, `grep` ข้ามไฟล์ตาม `.gitignore` ที่ root
+  ถ้าไฟล์ใหญ่หรือซับซ้อนเกินขีดจำกัด (เช่นเกิน 1 MiB หรือ 1000 rule) จะไม่ใช้ทั้งไฟล์
+  และ output บอกไว้ ไฟล์ที่ควรถูกซ่อนจึงอาจโผล่มา แต่ไม่มีไฟล์ไหนถูกซ่อนผิด
+- **คำสั่ง shell** รันใน process group ของตัวเอง ถ้าหมดเวลาหรือกด Ctrl-C จะฆ่าทั้ง group
+  "always allow" ของ `go test` ไม่ครอบคลุม `go test; rm -rf ~`
+- **ข้อจำกัดที่ควรรู้**
+  - kod ไม่ใช่ sandbox คำสั่งที่อนุญาตแล้วทำได้ทุกอย่างที่ user ทำได้
+  - คำสั่ง shell ได้ environment ของคุณไปทั้งหมด รวมถึงตัวแปรที่เก็บ API key
+    การดึงค่า secret แบบเห็นชัดจะถูกถามทุกครั้ง แต่ตัวตรวจเป็นแค่ heuristic
+  - provider `claude-code` ส่ง system prompt ผ่าน argv ของ `claude`
+  - Claude Code เองใส่ email ของบัญชีลงใน prompt ที่ส่งให้ model ทุกครั้ง kod ปิดส่วนนี้ไม่ได้
+  - ไฟล์ session เก็บทุกอย่างที่ model เห็น รวมถึงไฟล์ที่คุณอนุญาตให้อ่าน
+
+### สถานะการทดสอบ
+
+- `go test -race ./...` ผ่านทั้งหมด ทุก test รันแบบ offline
+- ทดสอบกับของจริงบนเครื่องที่พัฒนา: Ollama ในเครื่อง (model `qwen2.5-3b-16k` ที่ kod เลือกเอง)
+  ผ่าน `-p`, REPL ผ่าน pipe, การขออนุญาต `write_file` ที่มี `[v]iew`,
+  exit code `3` ตอนครบ step limit, `kod -c -p "continue"` ต่อจากจุดนั้น,
+  คำเตือนเมื่อ session ถูก kod ตัวอื่นถือ lock อยู่ (ทำต่อใน session ใหม่) และคำเตือนเมื่อเปิดใน `$HOME`
+- **ยังไม่ได้ทดสอบกับของจริง**
+  - OpenAI และ Anthropic API: เครื่องนี้ไม่มี key ทดสอบแค่กับ stream จำลอง (httptest)
+  - Claude Code: `claude` บนเครื่องนี้ยังไม่ได้ login ทดสอบแค่กับ script `claude` ปลอม
+  - Gemini: `kod doctor` list model กับ API จริงได้ แต่การคุยกับ model
+    ยังไม่ได้ลองหลังการแก้รอบนี้ เพราะ quota ฟรีหมด
+
+---
+
+## English
+
+### What kod is
+
+`kod` is a terminal coding agent, written from scratch in Go with the
+standard library only. You choose the model backend:
+
+- **OpenAI**, and any server with an OpenAI-compatible API
+- **Anthropic Claude API**
+- **Google Gemini**
+- **Ollama**, running locally
+- **Claude Code**: the `claude` CLI you are already logged into, used as a
+  plain model, while kod keeps its own tools and permission checks
+
+The model can read, edit and search files in the directory where you
+started kod, and it can run shell commands. Every action with side effects
+goes through kod's permission gate first.
+
+### Build
+
+Requires Go 1.23 or newer.
+
+```sh
+go build -o bin/kod ./cmd/kod
+go test ./...        # every test runs offline; no API keys needed
+```
+
+### Usage
+
+```sh
+kod                          # interactive session in the current directory
+kod "explain this project"   # interactive, with a first message
+kod -p "run the tests and summarise"   # answer once; the answer goes to stdout
+git diff | kod -p            # -p with no arguments reads the prompt from stdin
+kod -c                       # continue the latest session of this directory
+kod -resume 20261211-0033    # resume a session (a unique id prefix is enough)
+kod init                     # write a default config file (never overwrites)
+kod doctor                   # check config, keys and endpoints (never prints keys)
+kod version
+```
+
+Flags: `-provider` `-model` `-mode` `-c` `-resume <id>` `-add-dir <dir>`
+(repeatable) `-config` `-no-color` `-max-steps`.
+
+Exit codes: `0` success · `1` error · `3` `-p` stopped at the step limit
+before the task was done · `130` interrupted with Ctrl-C · `128+N` on
+SIGTERM, SIGHUP or SIGQUIT (`Ctrl-\`).
+
+REPL commands: `/help` `/provider [name]` `/model [name]` `/mode [mode]`
+`/clear` `/compact` `/usage` `/sessions` `/resume <id>` `/tools` `/exit`.
+
+- Ctrl-C while the agent works: cancels that request only.
+- Ctrl-D: quits.
+- At the step limit (`max_steps` or `-max-steps`) the REPL shows a dim note
+  and you can simply send another message; `-p` exits with `3` and
+  suggests raising `-max-steps` or running `kod -c -p "continue"`.
+- If two kod processes open the same session (`-c`, `-resume`, `/resume`),
+  the second one continues in a new session with a copy of the history and
+  says so; neither overwrites the other.
+
+### Config
+
+The config file is `$KOD_CONFIG`. If that is not set, kod uses
+`$XDG_CONFIG_HOME/kod/config.json`, and otherwise
+`~/.config/kod/config.json`. Without a file kod uses its built-in defaults.
+Run `kod init` to get a file to edit. The built-in defaults are the JSON
+shown in the Thai section above.
+
+- An entry with the same name as a default replaces that whole default
+  entry. You can also add new names, e.g.
+  `"lmstudio": {"type": "openai", "base_url": "http://127.0.0.1:1234/v1", "model": "..."}`.
+- Keys are looked up in this order:
+  - `api_key_env`: the name of an environment variable.
+  - `api_key_cmd`: an argv array, run without a shell, with a 10 s timeout.
+    For example `["security","find-generic-password","-s","kod-openai","-w"]`
+    reads the macOS Keychain.
+  - `api_key`: the key written in the file. This is discouraged; kod warns
+    when the file is readable by others.
+- Gemini also tries `$GOOGLE_API_KEY`, last.
+- `max_tokens` and `extra` hold adapter-specific options; see each package's
+  doc comment. Examples: `reasoning_effort`, `thinking`, `think`,
+  `claude_bin`.
+- Without `default_provider`, kod picks the first usable provider in this
+  order: anthropic, openai, gemini, claude-code, ollama.
+- Sessions and input history live in `$XDG_DATA_HOME/kod`, or
+  `~/.local/share/kod`.
+- An ollama entry without `context_window` uses 16384, both for the
+  `num_ctx` sent to Ollama and for deciding when to compact.
+
+### Providers
+
+| config name | type | notes |
+|---|---|---|
+| `openai` | `openai` | Chat Completions; no key needed when `base_url` points at a local server |
+| `anthropic` | `anthropic` | Messages API, prompt caching, extended thinking via `extra` |
+| `gemini` | `gemini` | `streamGenerateContent`, Gemini 3 thought signatures |
+| `ollama` | `ollama` | local `/api/chat`; with no model set, a local tools-capable model is preferred; Ollama cloud models come last and are announced |
+| `claude-code` | `claude-cli` | runs `claude -p` with Claude Code's own tools switched off, on your subscription |
+
+Things to know:
+
+- Gemini defaults to `gemini-flash-latest`, because free-tier keys get a
+  quota of 0 for `gemini-pro-latest`. With a paid key, use
+  `-model gemini-pro-latest` or change `model` in the config.
+- Small Ollama models can be slow on a CPU and sometimes call tools badly.
+  kod waits as long as it takes (Ctrl-C cancels). When a model writes tool
+  calls as text, kod runs only the last run of calls with nothing after
+  it; a call shown as an example inside an explanation is not run.
+- The `claude-code` provider needs Claude Code to be logged in. If it is
+  not, kod tells you to run `claude` in a terminal and type `/login` (or
+  run `claude auth login`), or to switch with `/provider`.
+
+### Permission modes
+
+| mode | read files | write/edit files | run commands |
+|---|---|---|---|
+| `readonly` | run | refused | refused |
+| `ask` (default) | run | ask | ask |
+| `auto-edit` | run | run | ask |
+| `yolo` | run | run | run |
+
+- When kod asks, you can answer:
+  - `y`: allow this call.
+  - `a`: allow this kind of call for the rest of the session.
+  - `n`: deny it.
+  - `v`: view the whole diff and every argument in full, then answer.
+  - Or type instructions, which go back to the model.
+- Approval answers are not saved in the input history. Long runs of blanks
+  in a command are shown as a count (e.g. `⟨6000 spaces⟩`), so padding
+  cannot push the dangerous part off the screen.
+- "Always" for a shell command covers only safe forms, e.g.
+  `git log --oneline -5`. Options that can run other programs, `$`,
+  globs, or `npm install <package>` ask again.
+- Calls that touch secrets or look dangerous always ask, even in `yolo`,
+  and never offer "always". Examples: `.env`, `~/.ssh`, `sudo`,
+  `rm -rf ~`, `git push --force`, writes under `.git/`,
+  `git fetch --upload-pack=…`, `git config --global`, `export X_TOKEN=…`.
+- `readonly` refuses all writes and commands.
+- In `-p` mode nobody can answer, so calls that need approval are denied
+  with an explanation. Use `-mode auto-edit` or `-mode yolo` to allow them.
+
+### Security model
+
+- **No third-party code.** kod uses only the Go standard library, and
+  `go.mod` has no `require` lines.
+- **No telemetry.** The only network traffic goes to the endpoint of the
+  provider you selected. The exception is `kod doctor`, which you run on
+  purpose and which checks every configured provider. HTTP redirects are
+  never followed (a 3xx is an error), so a key is never sent to another
+  host, and the anthropic and gemini adapters refuse to send a key over
+  plain `http://` to anything but localhost.
+- **Keys do not leak.** They are never printed, logged, saved in session
+  files or included in error messages; they are redacted. Session and
+  history files are `0600`, in `0700` directories.
+- **File tools are confined.** They work only in the directory where kod
+  started, plus any `-add-dir` directories.
+  - Symlinks are resolved before the check, so a link that points outside
+    the workspace is refused.
+  - kod must have read a file before it may overwrite it.
+- **Secret-looking files.** Search tools skip them. Reading one directly
+  always asks first, because its content would be sent to the provider.
+  - Examples: `.env*`, `.envrc`, `.netrc`, `.npmrc`, `.pgpass`,
+    `.git-credentials`, `.git/config`, `id_rsa*`, `id_ed25519*`, `*.pem`,
+    `*.key`, `*.tfvars`, `*.tfstate`, `.vault-token`, `credentials` (and
+    `.json`/`.yaml`/`.toml`), shell
+    histories (`.bash_history`, `.zsh_history`, `fish_history`, …), and
+    everything under `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.kube`,
+    `~/.docker`, `~/.config/gcloud`, `~/.config/gh`, `~/.password-store`
+    and `~/Library/Keychains`.
+  - kod's own config, session and input-history directories count too.
+    kod warns when you start it in `$HOME` or in a directory that contains
+    them.
+  - Names are compared without case, the way the macOS file system does:
+    `.SSH`, `id_rſa` and `.ßh` match `.ssh` and `id_rsa`.
+  - A hard link to a secret file in the same directory counts too.
+- **`.gitignore`.** `list_dir`, `glob` and `grep` skip what the root
+  `.gitignore` lists. A file over the limits (e.g. over 1 MiB or 1000
+  rules) is not applied at all and the output says so: ignored files may
+  then show up, but nothing is hidden by mistake.
+- **Shell commands.** Each runs in its own process group, and the whole
+  group is killed on timeout or Ctrl-C. "Always allow `go test`" never
+  covers `go test; rm -rf ~`.
+- **Limits you should know:**
+  - kod is not a sandbox. An approved command can do anything your user
+    account can.
+  - Shell commands inherit your environment, including variables that hold
+    API keys. Obvious attempts to read secrets always ask, but the check is
+    only a heuristic.
+  - The `claude-code` provider passes its system prompt on `claude`'s
+    command line.
+  - Claude Code itself adds your account email to every prompt it sends to
+    the model. kod cannot turn this off.
+  - Session files hold everything the model saw, including files you
+    allowed it to read.
+
+### Testing status
+
+- `go test -race ./...` passes; every test runs offline.
+- Tried for real on the development machine: local Ollama (the model kod
+  picked, `qwen2.5-3b-16k`) with `-p`, the REPL over a pipe, a
+  `write_file` approval with `[v]iew`, exit code `3` at the step limit,
+  `kod -c -p "continue"` from there, the warning when another kod process
+  holds the session (it continues in a new one), and the warning when the
+  workspace is `$HOME`.
+- **Not tested against the real services:**
+  - OpenAI and Anthropic APIs: no key on this machine; tested only against
+    simulated streams (httptest).
+  - Claude Code: `claude` is not logged in on this machine; tested only
+    with a fake `claude` script.
+  - Gemini: `kod doctor` lists models from the real API, but chatting with
+    a model was not tried again after this round of fixes (the free quota
+    is used up).
