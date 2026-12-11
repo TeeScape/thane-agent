@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/TeeScape/thane-agent/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/TeeScape/thane-agent?color=c9a227&label=release"></a>
+  <a href="https://github.com/TeeScape/thane-agent/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/TeeScape/thane-agent?color=85CED1&label=release"></a>
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-0f1f3d"></a>
   <img alt="Go" src="https://img.shields.io/badge/Go-1.23%2B-00ADD8?logo=go&logoColor=white">
   <img alt="Dependencies" src="https://img.shields.io/badge/dependencies-0-success">
