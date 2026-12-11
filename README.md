@@ -205,6 +205,11 @@ exit code: `0` สำเร็จ · `1` error · `3` โหมด `-p` หย�
 
 ---
 
+### License
+
+Apache License 2.0 — ดู [LICENSE](LICENSE) และ [NOTICE](NOTICE) · ชื่อ "thane"
+ไม่ได้รวมอยู่ในสิทธิ์ที่ให้ตาม license
+
 ## English
 
 ### What thane is
@@ -424,3 +429,8 @@ Things to know:
   - Gemini: `thane doctor` lists models from the real API, but chatting with
     a model was not tried again after this round of fixes (the free quota
     is used up).
+
+### License
+
+Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). The license
+does not grant rights to the "thane" name.
