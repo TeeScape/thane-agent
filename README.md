@@ -231,11 +231,33 @@ exit code: `0` สำเร็จ · `1` error · `3` โหมด `-p` หย�
   ผ่าน `-p`, REPL ผ่าน pipe, การขออนุญาต `write_file` ที่มี `[v]iew`,
   exit code `3` ตอนครบ step limit, `thane -c -p "continue"` ต่อจากจุดนั้น,
   คำเตือนเมื่อ session ถูก thane ตัวอื่นถือ lock อยู่ (ทำต่อใน session ใหม่) และคำเตือนเมื่อเปิดใน `$HOME`
+- Gemini (`gemini-flash-latest`): binary v0.1.1 ผ่านงานอ่านไฟล์ รัน shell และเขียนไฟล์
+  ด้วย key ฟรี (บางรอบช้า) และเมื่อ quota รายวันหมด thane จะหยุดพร้อมบอกเวลาที่ลองใหม่ได้
+- CI (GitHub Actions): `go test -race` บน Linux amd64, Linux arm64 และ macOS,
+  build ครบทุก target และลองรัน binary linux/arm64
 - **ยังไม่ได้ทดสอบกับของจริง**
   - OpenAI และ Anthropic API: เครื่องนี้ไม่มี key ทดสอบแค่กับ stream จำลอง (httptest)
   - Claude Code: `claude` บนเครื่องนี้ยังไม่ได้ login ทดสอบแค่กับ script `claude` ปลอม
-  - Gemini: `thane doctor` list model กับ API จริงได้ แต่การคุยกับ model
-    ยังไม่ได้ลองหลังการแก้รอบนี้ เพราะ quota ฟรีหมด
+  - Raspberry Pi ตัวจริง (Pi 5 ใช้ page 16K ต่างจากเครื่อง CI)
+
+### ทดสอบ release บนเครื่องของคุณ (เช่น Raspberry Pi)
+
+[`scripts/pi-test.sh`](scripts/pi-test.sh) ดาวน์โหลด release เช็ก `SHA256SUMS`
+รันคำสั่งพื้นฐาน แล้วให้ model ลองอ่านไฟล์ รัน shell และเขียนไฟล์
+ทุกอย่างทำในโฟลเดอร์ชั่วคราวที่มี `HOME` แยก ไม่แตะ config จริงและไม่ติดตั้งอะไร
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/TeeScape/thane-agent/main/scripts/pi-test.sh
+bash pi-test.sh
+```
+
+- บน Pi 5 สคริปต์ทดสอบทั้ง `linux_arm64` และ `linux_armv7` เลือกเองด้วย `TARGETS="linux_arm64"`
+- เลือก release ด้วย `VERSION=0.1.0` (ค่าเริ่มต้นคือ release ล่าสุดที่สคริปต์รู้จัก)
+- การทดสอบที่ใช้ model ต้องมี Ollama ที่มี model รองรับ tools (สคริปต์เลือกให้ หรือกำหนดด้วย `THANE_MODEL=`)
+  หรือ `GEMINI_API_KEY` / `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` ใน environment ถ้าไม่มีจะข้ามไป
+  บังคับ provider ได้ด้วย `THANE_PROVIDER=gemini`
+- ข้อ shell รันด้วย `-mode yolo` ในโฟลเดอร์ชั่วคราวเท่านั้น สคริปต์ไม่พิมพ์ key ออกมา
+- provider `claude-code` ทดสอบด้วยสคริปต์นี้ไม่ได้ เพราะ login อยู่ใน `HOME` จริง
 
 ---
 
@@ -459,14 +481,43 @@ Things to know:
   `thane -c -p "continue"` from there, the warning when another thane process
   holds the session (it continues in a new one), and the warning when the
   workspace is `$HOME`.
+- Gemini (`gemini-flash-latest`): the v0.1.1 binary passed a file read, a
+  shell command and a file write on a free key (some runs were slow). Once
+  the daily quota is gone, thane stops and shows when to retry.
+- CI (GitHub Actions): `go test -race` on Linux amd64, Linux arm64 and macOS,
+  cross-builds for every target, and a run of the linux/arm64 binary.
 - **Not tested against the real services:**
   - OpenAI and Anthropic APIs: no key on this machine; tested only against
     simulated streams (httptest).
   - Claude Code: `claude` is not logged in on this machine; tested only
     with a fake `claude` script.
-  - Gemini: `thane doctor` lists models from the real API, but chatting with
-    a model was not tried again after this round of fixes (the free quota
-    is used up).
+  - A real Raspberry Pi (the Pi 5 uses 16K pages, unlike the CI machines).
+
+### Test a release on your machine (e.g. a Raspberry Pi)
+
+[`scripts/pi-test.sh`](scripts/pi-test.sh) downloads a release, checks it
+against `SHA256SUMS`, runs the basic commands, then has a model read a file,
+run a shell command and write a file. Everything happens in a temporary
+directory with its own `HOME`: your real config is not touched and nothing is
+installed.
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/TeeScape/thane-agent/main/scripts/pi-test.sh
+bash pi-test.sh
+```
+
+- On a Pi 5 it tests both `linux_arm64` and `linux_armv7`; pick with
+  `TARGETS="linux_arm64"`.
+- Pick a release with `VERSION=0.1.0` (the default is the latest release the
+  script knows).
+- The model tests need Ollama with a tool-capable model (picked for you, or set
+  `THANE_MODEL=`), or `GEMINI_API_KEY` / `ANTHROPIC_API_KEY` / `OPENAI_API_KEY`
+  in the environment; without one they are skipped. Force a provider with
+  `THANE_PROVIDER=gemini`.
+- The shell test runs with `-mode yolo`, inside the temporary directory only.
+  The script never prints keys.
+- The `claude-code` provider cannot be tested this way: its login lives in
+  your real `HOME`.
 
 ### License
 
