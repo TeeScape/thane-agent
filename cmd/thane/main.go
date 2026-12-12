@@ -15,6 +15,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"github.com/TeeScape/thane-agent/internal/jobs"
 	"io"
 	"os"
 	"os/signal"
@@ -38,7 +39,7 @@ import (
 )
 
 // version is printed by `thane version` and in the REPL banner.
-const version = "0.1.1"
+const version = "0.2.0"
 
 // Exit codes. A terminating signal (SIGTERM, SIGHUP, SIGQUIT) exits with
 // 128 + its number.
@@ -68,6 +69,7 @@ type options struct {
 	config   string
 	noColor  bool
 	maxSteps int
+	noSess   bool
 	version  bool
 	prompt   []string // positional arguments
 }
@@ -85,6 +87,7 @@ Usage:
   thane -p [flags] [prompt]   answer once and exit (prompt from args, or stdin)
   thane init                  write a default config file to edit
   thane doctor                check config, API keys and endpoints (never prints keys)
+  thane jobs init|list|run    unattended read-only jobs that write reports (thane jobs -h)
   thane version               print the version
 
 Flags:
@@ -104,6 +107,7 @@ func newFlagSet(o *options, stderr io.Writer) *flag.FlagSet {
 	fs.StringVar(&o.config, "config", "", "config file (default: $THANE_CONFIG or ~/.config/thane/config.json)")
 	fs.BoolVar(&o.noColor, "no-color", false, "disable colour output")
 	fs.IntVar(&o.maxSteps, "max-steps", 0, "model calls per request (default: config max_steps)")
+	fs.BoolVar(&o.noSess, "no-session", false, "do not save this run as a session (thane -c will not see it)")
 	fs.BoolVar(&o.version, "version", false, "print the version and exit")
 	fs.Usage = func() {
 		fmt.Fprint(stderr, usageText)
@@ -151,6 +155,8 @@ func run(args []string) int {
 			return cmdInit(args[1:], stdout, stderr)
 		case "doctor":
 			return cmdDoctor(args[1:], stdout, stderr)
+		case "jobs":
+			return cmdJobs(args[1:], stdout, stderr)
 		case "help":
 			newFlagSet(&options{}, stderr).Usage()
 			return exitOK
@@ -191,6 +197,9 @@ func run(args []string) int {
 func validateOptions(o *options) error {
 	if o.cont && o.resume != "" {
 		return errors.New("use either -c or -resume, not both")
+	}
+	if o.noSess && (o.cont || o.resume != "") {
+		return errors.New("-no-session cannot continue a session (-c or -resume)")
 	}
 	if o.maxSteps < 0 {
 		return errors.New("-max-steps must be positive")
@@ -252,7 +261,16 @@ func start(ctx context.Context, o *options, term *terminator, stdout, stderr *os
 			return exitError
 		}
 	}
-	prov, window, err := buildProvider(cfg, name, o.model)
+	privHosts, localOnly := localOnlyHosts()
+	if localOnly {
+		// A private job: check here too, against the config this process
+		// actually loaded, before anything is sent.
+		if err := jobs.CheckLocal(name, cfg.Providers[name], privHosts); err != nil {
+			errorf(stderr, "private job: %v", err)
+			return exitError
+		}
+	}
+	prov, window, err := buildProviderOpts(cfg, name, o.model, localOnly)
 	if err != nil {
 		errorf(stderr, "%v", err)
 		errorf(stderr, "run `thane doctor` to check your providers, or pick another with -provider")
@@ -285,7 +303,7 @@ func start(ctx context.Context, o *options, term *terminator, stdout, stderr *os
 	// current provider and model when it saves.
 	var eng *agent.Agent
 	var rec *session.Recorder
-	if dataDir != "" {
+	if dataDir != "" && !o.noSess {
 		rec, err = session.NewRecorder(filepath.Join(dataDir, "sessions"), ws.Root, func() (string, string) {
 			p := eng.Provider()
 			if p == nil {
@@ -301,7 +319,7 @@ func start(ctx context.Context, o *options, term *terminator, stdout, stderr *os
 			// stale and is taken over, but there is no need to wait).
 			defer rec.Close()
 		}
-	} else {
+	} else if dataDir == "" {
 		warnf(stderr, "no home directory: sessions and input history will not be saved")
 	}
 
@@ -376,7 +394,12 @@ func start(ctx context.Context, o *options, term *terminator, stdout, stderr *os
 		Version:       version,
 		ProviderNames: cfg.ProviderNames(),
 		SwitchProvider: func(name string) (llm.Provider, int, error) {
-			return buildProvider(cfg, name, "")
+			if localOnly {
+				if err := jobs.CheckLocal(name, cfg.Providers[name], privHosts); err != nil {
+					return nil, 0, err
+				}
+			}
+			return buildProviderOpts(cfg, name, "", localOnly)
 		},
 		Tools:     registry,
 		StepLimit: agent.ErrStepLimit,

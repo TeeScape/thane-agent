@@ -1,0 +1,14 @@
+# Starts thane-jobs.service every night. Change OnCalendar to taste, e.g.
+#   OnCalendar=hourly          every hour
+#   OnCalendar=*-*-* 02,14:00  at 02:00 and 14:00
+[Unit]
+Description=Run thane jobs every night
+
+[Timer]
+OnCalendar=*-*-* 02:00
+# Run at the next boot if the Pi was off at 02:00.
+Persistent=true
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

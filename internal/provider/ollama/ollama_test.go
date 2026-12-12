@@ -748,3 +748,36 @@ func TestNew(t *testing.T) {
 		t.Errorf("provider does not implement llm.ModelLister")
 	}
 }
+
+func TestLocalOnly(t *testing.T) {
+	tags := `{"models":[
+		{"name":"gpt-oss:120b-cloud","model":"gpt-oss:120b-cloud","capabilities":["completion","tools"],"remote_host":"https://ollama.com:443"},
+		{"name":"qwen2.5:3b","model":"qwen2.5:3b","capabilities":["completion","tools"]},
+		{"name":"llama3:latest","model":"llama3:latest","capabilities":["completion"]}]}`
+	cases := []struct{ model, want, err string }{
+		{"", "qwen2.5:3b", ""},
+		{"llama3", "llama3", ""},
+		{"gpt-oss:120b-cloud", "", "cloud model"},
+		{"mistral:7b", "", "not installed"},
+	}
+	for _, c := range cases {
+		cs := tagsAndChat(t, tags)
+		p := newTestProvider(t, llm.ProviderConfig{Model: c.model, BaseURL: cs.URL, Extra: map[string]string{"local_only": "true"}})
+		_, err := p.Stream(context.Background(), llm.Request{Messages: []llm.Message{llm.UserText("hi")}}, nil)
+		if c.err != "" {
+			if err == nil || !strings.Contains(err.Error(), c.err) || cs.chats.Load() != 0 {
+				t.Errorf("%q: err %v, chats %d", c.model, err, cs.chats.Load())
+			}
+			continue
+		}
+		if err != nil || cs.request(t)["model"] != c.want {
+			t.Errorf("%q: err %v, model %v", c.model, err, cs.request(t)["model"])
+		}
+	}
+	// Only cloud models installed: nothing is picked.
+	cs := tagsAndChat(t, `{"models":[{"name":"x:cloud","model":"x:cloud","capabilities":["completion"]}]}`)
+	p := newTestProvider(t, llm.ProviderConfig{BaseURL: cs.URL, Extra: map[string]string{"local_only": "true"}})
+	if _, err := p.Stream(context.Background(), llm.Request{Messages: []llm.Message{llm.UserText("hi")}}, nil); err == nil || cs.chats.Load() != 0 {
+		t.Errorf("cloud-only server: err %v, chats %d", err, cs.chats.Load())
+	}
+}

@@ -7,6 +7,9 @@
 //	think   "true" or "false", or a level ("low", "medium", "high", "max"):
 //	        sent as the request's "think" field (thinking models only;
 //	        other models answer HTTP 400).
+//	local_only  "true": refuse any model that is not installed on the
+//	        server itself (Ollama cloud models forward the conversation to
+//	        another host). Used by private jobs.
 //
 // cfg.ContextWindow becomes options.num_ctx (default DefaultContextWindow,
 // because Ollama's own default is small and silently drops the start of
@@ -60,6 +63,7 @@ type provider struct {
 	numCtx    int
 	maxTokens int
 	think     any // nil (not sent), bool or string
+	localOnly bool
 	client    *http.Client
 	retry     llm.RetryPolicy
 
@@ -102,6 +106,7 @@ func New(cfg llm.ProviderConfig) (llm.Provider, error) {
 	// another endpoint. llm.Do does the same; this also covers any request
 	// that might bypass it.
 	p.client = llm.NoRedirect(p.client)
+	p.localOnly = strings.EqualFold(strings.TrimSpace(cfg.Extra["local_only"]), "true")
 	switch v := strings.ToLower(strings.TrimSpace(cfg.Extra["think"])); v {
 	case "":
 	case "true":
@@ -226,6 +231,9 @@ type chatChunk struct {
 // ensureModel returns the configured model or, when none is set, picks an
 // installed one and remembers it.
 func (p *provider) ensureModel(ctx context.Context, emit func(llm.Event)) (string, error) {
+	if p.localOnly {
+		return p.localModel(ctx, emit)
+	}
 	if m := p.Model(); m != "" {
 		return m, nil
 	}
@@ -259,6 +267,59 @@ func (p *provider) ensureModel(ctx context.Context, emit func(llm.Event)) (strin
 	}
 	emit(llm.Event{Type: llm.EventInfo, Text: info})
 	return m, nil
+}
+
+// localModel is ensureModel for local_only: on every call it checks the
+// server's model list, so the model (configured or picked) is one that is
+// installed there and not a cloud model. A name the server does not list
+// is refused too, because Ollama could fetch or forward it.
+func (p *provider) localModel(ctx context.Context, emit func(llm.Event)) (string, error) {
+	models, err := p.tags(ctx, emit)
+	if err != nil {
+		return "", err
+	}
+	var local []tagModel
+	for _, m := range models {
+		if !m.remote() {
+			local = append(local, m)
+		}
+	}
+	want := p.Model()
+	if want == "" {
+		m := pickModel(local).name()
+		if m == "" {
+			return "", fmt.Errorf("%s: no local model is installed on the Ollama server at %s (cloud models are not allowed here); install one with `ollama pull <model>`",
+				p.label(), p.shownURL)
+		}
+		p.mu.Lock()
+		if p.model == "" {
+			p.model = m
+		}
+		p.mu.Unlock()
+		return m, nil
+	}
+	for _, m := range models {
+		if sameModel(m.name(), want) {
+			if m.remote() {
+				return "", fmt.Errorf("%s: model %s is an Ollama cloud model, which sends the conversation off this machine; it is not allowed here", p.label(), want)
+			}
+			return want, nil
+		}
+	}
+	return "", fmt.Errorf("%s: model %s is not installed on the Ollama server at %s; install it with `ollama pull %s`", p.label(), want, p.shownURL, want)
+}
+
+// sameModel compares model names the way Ollama does, where a name
+// without a tag means ":latest".
+func sameModel(a, b string) bool {
+	norm := func(s string) string {
+		s = strings.ToLower(strings.TrimSpace(s))
+		if i := strings.LastIndex(s, "/"); !strings.Contains(s[i+1:], ":") {
+			s += ":latest"
+		}
+		return s
+	}
+	return norm(a) == norm(b)
 }
 
 // tagModel is one entry of GET /api/tags.

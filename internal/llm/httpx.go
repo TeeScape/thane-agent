@@ -36,6 +36,49 @@ func NewHTTPClient() *http.Client {
 	}
 }
 
+// NewLocalHTTPClient is NewHTTPClient for a server the caller has checked
+// to be on this machine (or one the user trusts): it never uses a proxy
+// from the environment, which would carry the request elsewhere, and it
+// has no response-header timeout (a local model on a CPU may take many
+// minutes before its first byte).
+func NewLocalHTTPClient() *http.Client {
+	c := NewHTTPClient()
+	t := c.Transport.(*http.Transport)
+	t.Proxy = nil
+	t.ResponseHeaderTimeout = 0
+	dial := t.DialContext
+	t.DialContext = func(ctx context.Context, network, addr string) (net.Conn, error) {
+		// "localhost" must really be this machine, whatever the
+		// system's resolver says.
+		if host, port, err := net.SplitHostPort(addr); err == nil && strings.EqualFold(host, "localhost") {
+			ips, err := net.DefaultResolver.LookupIPAddr(ctx, host)
+			if err != nil {
+				return nil, err
+			}
+			for _, ip := range ips {
+				if !ip.IP.IsLoopback() {
+					return nil, fmt.Errorf("localhost resolves to %s, which is not this machine", ip.IP)
+				}
+			}
+			// Try each checked address (::1 and 127.0.0.1 often both).
+			var lastErr error
+			for _, ip := range ips {
+				c, err := dial(ctx, network, net.JoinHostPort(ip.IP.String(), port))
+				if err == nil {
+					return c, nil
+				}
+				lastErr = err
+			}
+			if lastErr == nil {
+				lastErr = fmt.Errorf("localhost does not resolve")
+			}
+			return nil, lastErr
+		}
+		return dial(ctx, network, addr)
+	}
+	return c
+}
+
 func refuseRedirect(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 
 // NoRedirect returns a shallow copy of c (nil = NewHTTPClient()) that never

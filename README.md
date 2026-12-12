@@ -97,7 +97,7 @@ thane version
 ```
 
 flag: `-provider` `-model` `-mode` `-c` `-resume <id>` `-add-dir <dir>` (ใส่ซ้ำได้)
-`-config` `-no-color` `-max-steps`
+`-config` `-no-color` `-max-steps` `-no-session`
 
 exit code: `0` สำเร็จ · `1` error · `3` โหมด `-p` หยุดเพราะครบ step limit ก่อนงานเสร็จ ·
 `130` ถูกขัดจังหวะด้วย Ctrl-C · `128+N` ได้ signal SIGTERM, SIGHUP หรือ SIGQUIT (`Ctrl-\`)
@@ -250,6 +250,54 @@ exit code: `0` สำเร็จ · `1` error · `3` โหมด `-p` หย�
   - Claude Code: `claude` บนเครื่องนี้ยังไม่ได้ login ทดสอบแค่กับ script `claude` ปลอม
   - Raspberry Pi ตัวจริง (Pi 5 ใช้ page 16K ต่างจากเครื่อง CI)
 
+### งานอัตโนมัติแบบอ่านอย่างเดียว (`thane jobs`)
+
+ให้ model เล็กในเครื่อง (เช่น Ollama บน Raspberry Pi) ทำงานเป็นรอบตามเวลาที่ตั้ง
+แล้วเขียนผลเป็นรายงาน model **แก้ไฟล์และรันคำสั่งไม่ได้**: thane รวบรวม input เอง
+แล้วถาม model ในโหมด `readonly` คุณอ่านรายงานแล้วตัดสินใจเองว่าจะทำอะไรต่อ
+
+| kind | ใช้ทำอะไร |
+|---|---|
+| `summarize` | สรุป log, git log หรือโน้ต |
+| `triage` | คัดกรองก่อน ถ้า model เล็กว่าควรดูต่อ (`VERDICT: ESCALATE`) หรือตอบ OK โดยไม่ให้เหตุผล จะส่งให้ `escalate_provider` เช่น Gemini ดูอีกรอบ |
+| `review` | ตั้งข้อสังเกตในโค้ดทีละไฟล์ โดยไม่แก้โค้ด รอบถัดไปจะดูต่อเฉพาะไฟล์ใหม่หรือไฟล์ที่เปลี่ยน |
+| `draft` | ร่างเอกสารให้คนตรวจแก้ |
+| `private` | งานกับข้อมูลส่วนตัว ถ้า provider ไม่ได้อยู่ในเครื่อง (loopback หรือ `private_hosts`) จะไม่ยอมรัน และทุกข้อต้องอ้างที่มา (ดูด้านล่าง) |
+
+```sh
+thane jobs init              # สร้าง ~/.config/thane/jobs.json ตัวอย่างครบ 5 แบบ (ปิดไว้ทุกอัน)
+thane jobs list
+thane jobs run -dry-run      # รวบรวม input แล้วบอกว่าจะส่งอะไรให้ model กี่ครั้ง ไม่ถาม model และไม่เขียนรายงาน
+thane jobs run               # รันทุก job ที่เปิดอยู่
+thane jobs run review-go     # รันเฉพาะ job ที่ระบุ
+```
+
+- input มาจาก `"command"` (output ของ `sh -c` ใน `dir`) หรือ `"files"` (glob ใช้ `**` ได้)
+  ข้ามโฟลเดอร์ซ่อน, `.git`, `node_modules` และ `vendor`
+- input ยาวเกิน `max_input_kb` (ค่าเริ่มต้น 24) จะตัดตรงกลางออกโดยเก็บต้นกับท้ายไว้ ใน per-file mode ไฟล์ยาวจะแบ่งถามเป็นหลายส่วน
+- `review` กับ `draft` ดูรอบละไม่เกิน `max_files` ไฟล์ ถ้าตั้ง `revisit_days` จะกลับมาดูไฟล์ที่ไม่ได้เปลี่ยนอีกครั้งหลังผ่านไปตามจำนวนวันนั้น
+- ตรวจที่มา (`"cite"` เปิดเองสำหรับ `private` และเปิดกับ kind อื่นได้): model ต้องปิดท้ายทุกข้อด้วย `[source: ข้อความจากต้นฉบับ]`
+  แล้ว thane เช็กว่าข้อความนั้นอยู่ในต้นฉบับจริงและตัวเลขในข้อนั้นอยู่ในที่มาของมัน
+  ข้อที่ไม่ผ่านจะมีคำเตือนต่อท้าย และรายงานจะได้ status `check`
+- งาน `private` ยังกันเพิ่มอีกชั้น: process ที่ถามโมเดลเช็ก provider ซ้ำเอง ไม่ใช้ proxy จาก environment
+  และไม่ยอมใช้ Ollama cloud model หรือโมเดลที่ไม่ได้ติดตั้งไว้ในเครื่อง
+- รายงานอยู่ที่ `report_dir/YYYY-MM-DD/<name>.md` และมี `index.md` รวมของแต่ละวัน
+  งาน per-file ที่รันหลายรอบในวันเดียวกันจะได้ `<name>-2.md`, `-3` ... ต่อกันไป
+  โฟลเดอร์วันที่เก่ากว่า `keep_days` จะถูกลบ แต่เฉพาะโฟลเดอร์ที่ thane สร้างเองเท่านั้น
+- การถามแต่ละครั้งรัน `thane -p -mode readonly -no-session` เป็น process แยก จึงไม่ปนกับ session ที่คุณใช้เอง
+- ถ้ามีการรันซ้อนกัน ตัวหลังจะหยุดเพราะ report_dir ถูก lock อยู่
+
+ตั้งให้รันทุกคืนบน Pi (systemd user timer ตอนตี 2):
+
+```sh
+sh scripts/pi-jobs/install-timer.sh
+sudo loginctl enable-linger "$USER"   # ให้ทำงานต่อแม้ไม่ได้ login อยู่ (ทำครั้งเดียว)
+journalctl --user -u thane-jobs -n 50 # ดู log รอบล่าสุด
+```
+
+ข้อจำกัด: model เล็กพลาดได้บ่อย ให้ถือว่ารายงานเป็นข้อสังเกตที่ต้องตรวจเอง
+ความเร็วขึ้นกับเครื่อง ฟีเจอร์นี้ใช้ได้ตั้งแต่ v0.2.0
+
 ### ทดสอบ release บนเครื่องของคุณ (เช่น Raspberry Pi)
 
 [`scripts/pi-test.sh`](scripts/pi-test.sh) ดาวน์โหลด release เช็ก `SHA256SUMS`
@@ -340,7 +388,7 @@ thane version
 ```
 
 Flags: `-provider` `-model` `-mode` `-c` `-resume <id>` `-add-dir <dir>`
-(repeatable) `-config` `-no-color` `-max-steps`.
+(repeatable) `-config` `-no-color` `-max-steps` `-no-session`.
 
 Exit codes: `0` success · `1` error · `3` `-p` stopped at the step limit
 before the task was done · `130` interrupted with Ctrl-C · `128+N` on
@@ -513,6 +561,60 @@ Things to know:
   - Claude Code: `claude` is not logged in on this machine; tested only
     with a fake `claude` script.
   - A real Raspberry Pi (the Pi 5 uses 16K pages, unlike the CI machines).
+
+### Unattended read-only jobs (`thane jobs`)
+
+Let a small local model (Ollama on a Raspberry Pi, say) work on a schedule and
+write reports. The model **cannot change files or run commands**: thane gathers
+the input itself and asks the model in `readonly` mode. You read the reports and
+decide what to do.
+
+| kind | for |
+|---|---|
+| `summarize` | condensing logs, git history, notes |
+| `triage` | a first pass; when the small model says `VERDICT: ESCALATE`, or OK without reasons, the input goes to `escalate_provider` (e.g. Gemini) for a second look |
+| `review` | noting problems in code file by file, never fixing them; later runs continue with new or changed files |
+| `draft` | drafting documentation for a person to edit |
+| `private` | work on private data; refuses any provider that is not on this machine (loopback or `private_hosts`), and every item must cite its source (below) |
+
+```sh
+thane jobs init              # write ~/.config/thane/jobs.json with one example per kind (all disabled)
+thane jobs list
+thane jobs run -dry-run      # gather input, show what would be sent; asks no model, writes no report
+thane jobs run               # run every enabled job
+thane jobs run review-go     # run the named jobs
+```
+
+- Input comes from `"command"` (the output of `sh -c` in `dir`) or `"files"` (globs, `**` works);
+  hidden folders, `.git`, `node_modules` and `vendor` are skipped.
+- Input over `max_input_kb` (default 24) loses its middle, keeping start and end; in per-file
+  mode a long file is asked about in parts.
+- `review` and `draft` look at up to `max_files` files a run; `revisit_days` looks again at
+  unchanged files after that many days.
+- Source checks (`"cite"`, on for `private`, available to any kind): the model ends each item
+  with `[source: text from the material]`; thane checks that the text is in the material and
+  that the item's numbers are in its source. Items that fail get a warning and the report the
+  status `check`.
+- `private` jobs are guarded twice: the process that asks the model checks the provider
+  again, uses no proxy from the environment, and refuses Ollama cloud models and models not
+  installed on the server.
+- Reports go to `report_dir/YYYY-MM-DD/<name>.md` with an `index.md` per day (a per-file job
+  run again the same day writes `<name>-2.md`, `-3` ...). Day folders older than `keep_days`
+  are removed, but only folders thane created.
+- Each ask runs `thane -p -mode readonly -no-session` as its own process, so jobs never touch
+  your own sessions.
+- A second run while one is going stops at once (the report folder is locked).
+
+Run it every night on a Pi (systemd user timer, 02:00):
+
+```sh
+sh scripts/pi-jobs/install-timer.sh
+sudo loginctl enable-linger "$USER"   # keep running while logged out (once)
+journalctl --user -u thane-jobs -n 50 # the last run's log
+```
+
+Limits: small models are often wrong; treat reports as notes to check. Speed depends on
+the machine. Available from v0.2.0.
 
 ### Test a release on your machine (e.g. a Raspberry Pi)
 

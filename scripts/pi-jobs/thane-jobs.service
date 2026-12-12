@@ -1,0 +1,17 @@
+# systemd user service: runs every enabled job in ~/.config/thane/jobs.json.
+# Install with scripts/pi-jobs/install-timer.sh, or see the README.
+[Unit]
+Description=thane read-only jobs (reports in report_dir)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+# API keys for an escalate_provider, if any: KEY=value lines, mode 600.
+EnvironmentFile=-%h/.config/thane/env
+ExecStart=%h/.local/bin/thane jobs run
+# Stay out of the way of everything else on the machine.
+Nice=15
+IOSchedulingClass=idle
+# A slow local model can take hours over many files.
+TimeoutStartSec=8h

@@ -40,6 +40,12 @@ func newProvider(pc llm.ProviderConfig) (llm.Provider, error) {
 // builds it; model, when not empty, overrides the configured model. It
 // returns the provider and its context window.
 func buildProvider(cfg *config.Config, name, model string) (llm.Provider, int, error) {
+	return buildProviderOpts(cfg, name, model, false)
+}
+
+// buildProviderOpts is buildProvider; localOnly (private jobs) also keeps
+// requests off any environment proxy and refuses Ollama cloud models.
+func buildProviderOpts(cfg *config.Config, name, model string, localOnly bool) (llm.Provider, int, error) {
 	pc, err := cfg.Resolve(name)
 	if err != nil {
 		return nil, 0, err
@@ -53,6 +59,15 @@ func buildProvider(cfg *config.Config, name, model string) (llm.Provider, int, e
 	// or it never compacts and ollama silently drops the oldest messages.
 	if pc.Type == config.TypeOllama && pc.ContextWindow <= 0 {
 		pc.ContextWindow = ollama.DefaultContextWindow
+	}
+	if localOnly {
+		pc.HTTPClient = llm.NewLocalHTTPClient()
+		extra := map[string]string{}
+		for k, v := range pc.Extra {
+			extra[k] = v
+		}
+		extra["local_only"] = "true"
+		pc.Extra = extra
 	}
 	p, err := newProvider(pc)
 	if err != nil {
