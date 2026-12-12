@@ -55,8 +55,18 @@ model อ่าน แก้ และค้นไฟล์ในโฟลเด
 
 ### ติดตั้ง
 
-ดาวน์โหลดไฟล์สำเร็จรูปจากหน้า [Releases](https://github.com/TeeScape/thane-agent/releases/latest)
-(macOS, Linux, Raspberry Pi) เช็กกับ `SHA256SUMS` แล้วแตกไฟล์ใส่ไว้ใน `PATH`
+macOS, Linux และ Raspberry Pi ติดตั้งด้วยคำสั่งเดียว:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/TeeScape/thane-agent/main/scripts/install.sh | sh
+```
+
+[`install.sh`](scripts/install.sh) เลือก archive ให้ตามเครื่อง (Pi ที่ใช้ OS 32-bit ได้ armv7)
+เช็กกับ `SHA256SUMS` แล้ววาง `thane` ไว้ที่ `~/.local/bin` ไม่ใช้ sudo
+เปลี่ยนที่วางด้วย `BIN_DIR=...` หรือเลือกเวอร์ชันด้วย `THANE_VERSION=0.1.0`
+
+หรือดาวน์โหลดเองจากหน้า [Releases](https://github.com/TeeScape/thane-agent/releases/latest)
+เช็กกับ `SHA256SUMS` แล้วแตกไฟล์ใส่ไว้ใน `PATH`
 
 หรือถ้ามี Go 1.23 ขึ้นไป ติดตั้งตรงจาก GitHub:
 
@@ -286,9 +296,20 @@ goes through thane's permission gate first.
 
 ### Install
 
-Download a prebuilt archive from [Releases](https://github.com/TeeScape/thane-agent/releases/latest)
-(macOS, Linux, Raspberry Pi), check it against `SHA256SUMS`, and put `thane`
-on your `PATH`.
+On macOS, Linux or a Raspberry Pi:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/TeeScape/thane-agent/main/scripts/install.sh | sh
+```
+
+[`install.sh`](scripts/install.sh) picks the archive for your machine (a Pi
+with a 32-bit OS gets armv7), checks it against `SHA256SUMS`, and puts `thane`
+in `~/.local/bin`, without sudo. Set `BIN_DIR=...` to install elsewhere, or
+`THANE_VERSION=0.1.0` to pick a release.
+
+Or download an archive yourself from
+[Releases](https://github.com/TeeScape/thane-agent/releases/latest), check it
+against `SHA256SUMS`, and put `thane` on your `PATH`.
 
 Or, with Go 1.23 or newer, install straight from GitHub:
 
