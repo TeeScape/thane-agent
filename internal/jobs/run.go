@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
@@ -52,6 +53,7 @@ const (
 // Result is the outcome of one job.
 type Result struct {
 	Job      string
+	Kind     string
 	Status   string
 	Report   string // path of the report written ("" for none)
 	Detail   string // one line for the console
@@ -66,6 +68,7 @@ type Runner struct {
 	Log       io.Writer // progress lines
 	DryRun    bool
 	Now       func() time.Time
+	HTTP      *http.Client // for notifications (nil = default)
 }
 
 func (r *Runner) now() time.Time {
@@ -113,6 +116,16 @@ func (r *Runner) Run(ctx context.Context, jobs []Job) ([]Result, error) {
 			r.logf("warning: index: %v", err)
 		}
 	}
+	if n := r.File.Notify; n != nil && !r.DryRun && len(results) > 0 {
+		// Its own deadline: a cancelled run still says what happened.
+		sent, err := n.send(context.WithoutCancel(ctx), r.HTTP, results)
+		switch {
+		case err != nil:
+			r.logf("warning: %v", err)
+		case sent:
+			r.logf("notification sent")
+		}
+	}
 	return results, ctx.Err()
 }
 
@@ -126,7 +139,7 @@ type part struct {
 // runJob runs one job and writes its report.
 func (r *Runner) runJob(ctx context.Context, j *Job) Result {
 	start := r.now()
-	res := Result{Job: j.Name}
+	res := Result{Job: j.Name, Kind: j.Kind}
 	r.logf("%s (%s): starting", j.Name, j.Kind)
 	finish := func(status, detail string) Result {
 		res.Status, res.Detail, res.Duration = status, detail, r.now().Sub(start)

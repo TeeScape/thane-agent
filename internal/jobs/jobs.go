@@ -57,7 +57,10 @@ type File struct {
 	// PrivateHosts are extra hosts (besides loopback) the user trusts as
 	// "this machine" for private jobs, e.g. another box on the home LAN.
 	PrivateHosts []string `json:"private_hosts,omitempty"`
-	Jobs         []Job    `json:"jobs"`
+	// Notify, when set, sends a short message after a run that has
+	// something to look at.
+	Notify *Notify `json:"notify,omitempty"`
+	Jobs   []Job   `json:"jobs"`
 }
 
 // Job is one task.
@@ -208,6 +211,11 @@ func (f *File) normalize() error {
 	f.ReportDir = rd
 	if f.KeepDays == 0 {
 		f.KeepDays = DefaultKeepDays
+	}
+	if f.Notify != nil {
+		if err := f.Notify.normalize(); err != nil {
+			return err
+		}
 	}
 	seen := map[string]bool{}
 	for i := range f.Jobs {

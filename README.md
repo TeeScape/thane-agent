@@ -286,6 +286,13 @@ thane jobs run review-go     # รันเฉพาะ job ที่ระบ�
   โฟลเดอร์วันที่เก่ากว่า `keep_days` จะถูกลบ แต่เฉพาะโฟลเดอร์ที่ thane สร้างเองเท่านั้น
 - การถามแต่ละครั้งรัน `thane -p -mode readonly -no-session` เป็น process แยก จึงไม่ปนกับ session ที่คุณใช้เอง
 - ถ้ามีการรันซ้อนกัน ตัวหลังจะหยุดเพราะ report_dir ถูก lock อยู่
+- แจ้งเตือน: ใส่ `"notify": {"url": "https://ntfy.sh/<topic>"}` ในไฟล์ jobs แล้วเมื่อมี job ที่ได้สถานะ
+  failed / flagged / escalated / check / partial จะส่งข้อความสั้นๆ ไป 1 ข้อความต่อรอบ
+  ข้อความมีแค่ชื่อ job, สถานะ และชื่อไฟล์รายงาน ไม่มีคำตอบของโมเดล ไม่มีข้อมูลนำเข้า และไม่มีข้อความ error
+  - `"format": "json"` ใช้กับ webhook ของ Slack / Discord ได้
+  - `"token_env": "NTFY_TOKEN"` ใช้ token จาก environment แทนการเขียนลงไฟล์
+  - `"on": [...]` เลือกเองว่าสถานะไหนต้องแจ้ง และ `"always": true` ส่งทุกรอบ
+  - ลองส่งด้วย `thane jobs notify-test`
 
 ตั้งให้รันทุกคืนบน Pi (systemd user timer ตอนตี 2):
 
@@ -604,6 +611,12 @@ thane jobs run review-go     # run the named jobs
 - Each ask runs `thane -p -mode readonly -no-session` as its own process, so jobs never touch
   your own sessions.
 - A second run while one is going stops at once (the report folder is locked).
+- Notifications: with `"notify": {"url": "https://ntfy.sh/<topic>"}` in the jobs file, a run
+  with a job that ended failed, flagged, escalated, check or partial sends one short message:
+  job names, statuses and report names only: never the model's answers, the input or error
+  text. `"format": "json"` suits Slack and Discord webhooks; `"token_env"` names an
+  environment variable with a bearer token; `"on"` picks the statuses and `"always": true`
+  sends after every run. Try it with `thane jobs notify-test`.
 
 Run it every night on a Pi (systemd user timer, 02:00):
 

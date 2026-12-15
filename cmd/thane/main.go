@@ -39,7 +39,7 @@ import (
 )
 
 // version is printed by `thane version` and in the REPL banner.
-const version = "0.2.0"
+const version = "0.3.0"
 
 // Exit codes. A terminating signal (SIGTERM, SIGHUP, SIGQUIT) exits with
 // 128 + its number.

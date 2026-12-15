@@ -2,8 +2,12 @@ package jobs
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"io"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -660,5 +664,73 @@ func TestPruneNeedsRealMarker(t *testing.T) {
 	}
 	if removed, _ := prune(dir, 30, now); len(removed) != 0 {
 		t.Errorf("removed %v", removed)
+	}
+}
+
+func TestNotify(t *testing.T) {
+	type got struct {
+		title, ctype, auth string
+		body               []byte
+	}
+	ch := make(chan got, 4)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		ch <- got{r.Header.Get("Title"), r.Header.Get("Content-Type"), r.Header.Get("Authorization"), b}
+	}))
+	defer srv.Close()
+	t.Setenv("NTFY_TOKEN_TEST", "tok123")
+	results := []Result{
+		{Job: "logs", Kind: KindSummarize, Status: StatusOK, Report: "/r/2026-12-16/logs.md"},
+		{Job: "review", Kind: KindReview, Status: StatusCheck, Detail: "2 items", Report: "/r/2026-12-16/review.md"},
+		{Job: "money", Kind: KindPrivate, Status: StatusFailed, Detail: "rent 8,500 secret", Report: "/r/2026-12-16/money.md"},
+	}
+	n := &Notify{URL: srv.URL + "/topic", TokenEnv: "NTFY_TOKEN_TEST"}
+	if err := n.normalize(); err != nil {
+		t.Fatal(err)
+	}
+	if sent, err := n.send(context.Background(), srv.Client(), results); !sent || err != nil {
+		t.Fatal(sent, err)
+	}
+	g := <-ch
+	body := string(g.body)
+	if !strings.Contains(g.title, "2 to look at") || g.auth != "Bearer tok123" ||
+		!strings.Contains(body, "review: check - 2026-12-16/review.md") || strings.Contains(body, "2 items") ||
+		strings.Contains(body, "logs") || strings.Contains(body, "8,500") || !strings.Contains(body, "money: failed") {
+		t.Errorf("title %q auth %q body:\n%s", g.title, g.auth, body)
+	}
+	// Nothing to look at: nothing sent.
+	if sent, err := n.send(context.Background(), srv.Client(), results[:1]); sent || err != nil {
+		t.Errorf("sent %v err %v for an all-ok run", sent, err)
+	}
+	// JSON format.
+	j := &Notify{URL: srv.URL, Format: FormatJSON}
+	j.normalize()
+	if _, err := j.send(context.Background(), srv.Client(), results); err != nil {
+		t.Fatal(err)
+	}
+	g = <-ch
+	var m map[string]any
+	if err := json.Unmarshal(g.body, &m); err != nil || m["text"] == nil || m["content"] == nil || g.ctype != "application/json" {
+		t.Errorf("json body %s (%v)", g.body, err)
+	}
+}
+
+func TestNotifyConfig(t *testing.T) {
+	for _, n := range []Notify{
+		{URL: "ftp://x"}, {URL: "http://:8080/topic"}, {URL: (&url.URL{Scheme: "https", User: url.UserPassword("user", "x"), Host: "example.com", Path: "/t"}).String()}, {URL: "https://ntfy.sh/t", Format: "xml"},
+		{URL: "https://ntfy.sh/t", On: []string{"bad"}},
+	} {
+		if err := n.normalize(); err == nil {
+			t.Errorf("%+v accepted", n)
+		}
+	}
+}
+
+func TestNotifyErrorHidesURL(t *testing.T) {
+	n := &Notify{URL: "HTTP://127.0.0.1:1/secret-webhook-path?key=s%65cret"}
+	n.normalize()
+	_, err := n.send(context.Background(), nil, []Result{{Job: "a", Status: StatusFailed}})
+	if err == nil || strings.Contains(err.Error(), "secret-webhook-path") || strings.Contains(err.Error(), "secret") {
+		t.Errorf("err %v", err)
 	}
 }

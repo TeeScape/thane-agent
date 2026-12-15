@@ -28,6 +28,7 @@ Usage:
   thane jobs list [-jobs FILE]                 show the jobs
   thane jobs run [-dry-run] [-jobs FILE] [name ...]
                                                run the named jobs, or every enabled one
+  thane jobs notify-test [-jobs FILE]          send a test message through "notify"
 
 Each job gathers its input (a shell command's output, or files), asks the
 model in readonly mode (it cannot change files or run commands), and writes
@@ -35,6 +36,10 @@ a report to report_dir/YYYY-MM-DD/<name>.md. Kinds: summarize, triage,
 review, draft, private. Private jobs refuse any provider that is not on this
 machine. -dry-run runs the input commands and reads the files to show what
 each job would send, but asks no model and writes no report.
+
+With "notify" set, a run that has something to look at (failed, flagged,
+escalated, check, partial) sends one short message: job names, statuses and
+report names only, never the model's answers.
 
 The jobs file is $THANE_JOBS, or jobs.json next to the config file.
 `
@@ -100,10 +105,26 @@ func cmdJobs(args []string, stdout, stderr io.Writer) int {
 		}
 		listJobs(stdout, f)
 		return exitOK
+	case "notify-test":
+		if fs.NArg() > 0 {
+			errorf(stderr, "jobs notify-test takes no arguments")
+			return exitError
+		}
+		f, err := jobs.Load(*jobsPath)
+		if err != nil {
+			errorf(stderr, "%v", err)
+			return exitError
+		}
+		if err := jobs.SendTestNotification(context.Background(), f, nil); err != nil {
+			errorf(stderr, "%v", err)
+			return exitError
+		}
+		fmt.Fprintln(stdout, "test message sent")
+		return exitOK
 	case "run":
 		return runJobs(*cfgPath, *jobsPath, fs.Args(), dry, stdout, stderr)
 	default:
-		errorf(stderr, "unknown jobs command %q (want init, list or run)", sub)
+		errorf(stderr, "unknown jobs command %q (want init, list, run or notify-test)", sub)
 		return exitError
 	}
 }
