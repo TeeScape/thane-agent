@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Smoke-test a thane release binary on this machine (made for Raspberry Pi 5).
 #
-#   bash pi-test.sh            # tests v0.1.1
+#   bash pi-test.sh            # tests v0.3.0
 #   VERSION=0.1.0 bash pi-test.sh
 #
 # Everything happens in a temporary directory with its own HOME, so your real
@@ -17,7 +17,7 @@
 # real HOME.
 
 set -u
-VERSION="${VERSION:-0.1.1}"
+VERSION="${VERSION:-0.3.0}"
 REPO="TeeScape/thane-agent"
 BASE="https://github.com/$REPO/releases/download/v$VERSION"
 
@@ -104,6 +104,37 @@ th doctor >"$T/doctor.txt" 2>&1
 rc=$?
 info "doctor exit $rc in $(secs $(( $(now_ms) - t0 ))):"; sed 's/^/        /' "$T/doctor.txt"
 
+# thane jobs came with v0.2.0; an older thane would take "jobs" as a prompt.
+case "$VERSION" in 0.0.*|0.1.*) has_jobs= ;; *) has_jobs=1 ;; esac
+
+# write_jobs PROVIDER MODEL KIND: a jobs file with one job, "notes".
+write_jobs() {
+  cat > "$T/jobs.json" <<JOBS
+{"report_dir": "$T/reports", "provider": "$1", "model": "$2", "jobs": [
+  {"name": "notes", "kind": "$3", "dir": "$T/jobs-in", "files": ["*.txt"],
+   "prompt": "List every appointment and payment with its date and amount."}]}
+JOBS
+}
+# job_status prints the status line of the newest "notes" report.
+job_status() { sed -n 's/^- status: //p' "$T"/reports/*/notes.md 2>/dev/null | head -1; }
+
+if [ -n "$has_jobs" ]; then
+  mkdir -p "$T/jobs-in"
+  printf 'dentist 15 Jan 2027 10:00\nrent 8,500 baht due 5 Jan 2027\n' > "$T/jobs-in/notes.txt"
+  if th jobs init >/dev/null 2>&1 && th jobs list >/dev/null 2>&1; then ok "jobs init and list"; else bad "jobs init and list"; fi
+  # A private job must refuse a hosted provider before sending anything.
+  write_jobs gemini "" private
+  out="$(th jobs run -jobs "$T/jobs.json" 2>&1)"; rc=$?
+  if [ "$rc" -ne 0 ] && printf '%s' "$out" | grep -q 'refused:'; then
+    ok "private job refuses a hosted provider"
+  else
+    bad "private job refuses a hosted provider"; printf '%s\n' "$out" | tail -5 | sed 's/^/        /'
+  fi
+else
+  skp "thane jobs: not in v$VERSION"
+fi
+
+
 # ollama_tool_model prints the first local Ollama model that can call tools.
 ollama_tool_model() {
   local tags name
@@ -169,6 +200,26 @@ if [ "${#args[@]}" -gt 0 ] || [ -n "${GEMINI_API_KEY:-}${ANTHROPIC_API_KEY:-}${O
     "Create a file named made.txt in the current directory containing exactly the text $word and nothing else." file_made
 
   if ls "$T/home/.local/share/thane" >/dev/null 2>&1 && [ -n "$(ls -A "$T/home/.local/share/thane")" ]; then ok "session saved"; else bad "no session data written"; fi
+
+  # A real job. Its answer may be imperfect ("check"): what is tested is that
+  # the job runs, and how long it takes here.
+  if [ -n "$has_jobs" ] && [ "${args[0]:-}" = -provider ]; then
+    kind=summarize; [ "${args[1]}" = ollama ] && kind=private
+    rm -rf "${T:?}/reports"
+    write_jobs "${args[1]}" "${args[3]:-}" "$kind"
+    t0=$(now_ms)
+    out="$(th jobs run -jobs "$T/jobs.json" 2>&1)"
+    ms=$(( $(now_ms) - t0 )); live_ms=$((live_ms + ms))
+    st="$(job_status)"
+    case "$st" in
+      ok|check) ok "$kind job, status $st  [$(secs $ms)]"
+        info "report:"; sed '1,/^---$/d' "$T"/reports/*/notes.md | head -12 | sed 's/^/        /' ;;
+      *) bad "$kind job, status ${st:-none}  [$(secs $ms)]"
+        printf '%s\n' "$out" | tail -8 | sed 's/^/        /' ;;
+    esac
+  elif [ -n "$has_jobs" ]; then
+    skp "live job: set THANE_PROVIDER to run it without Ollama"
+  fi
   info "model time: $(secs $live_ms)"
 fi
 

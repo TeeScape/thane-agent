@@ -279,6 +279,7 @@ thane jobs run review-go     # รันเฉพาะ job ที่ระบ�
 - ตรวจที่มา (`"cite"` เปิดเองสำหรับ `private` และเปิดกับ kind อื่นได้): model ต้องปิดท้ายทุกข้อด้วย `[source: ข้อความจากต้นฉบับ]`
   แล้ว thane เช็กว่าข้อความนั้นอยู่ในต้นฉบับจริงและตัวเลขในข้อนั้นอยู่ในที่มาของมัน
   ข้อที่ไม่ผ่านจะมีคำเตือนต่อท้าย และรายงานจะได้ status `check`
+  ถ้า model ตอบว่าไม่มีอะไรเลยทั้งที่มี input ก็ได้ `check` เช่นกัน (ยกเว้น `review` และ `triage`)
 - งาน `private` ยังกันเพิ่มอีกชั้น: process ที่ถามโมเดลเช็ก provider ซ้ำเอง ไม่ใช้ proxy จาก environment
   และไม่ยอมใช้ Ollama cloud model หรือโมเดลที่ไม่ได้ติดตั้งไว้ในเครื่อง
 - รายงานอยู่ที่ `report_dir/YYYY-MM-DD/<name>.md` และมี `index.md` รวมของแต่ละวัน
@@ -308,7 +309,7 @@ journalctl --user -u thane-jobs -n 50 # ดู log รอบล่าสุด
 ### ทดสอบ release บนเครื่องของคุณ (เช่น Raspberry Pi)
 
 [`scripts/pi-test.sh`](scripts/pi-test.sh) ดาวน์โหลด release เช็ก `SHA256SUMS`
-รันคำสั่งพื้นฐาน แล้วให้ model ลองอ่านไฟล์ รัน shell และเขียนไฟล์
+รันคำสั่งพื้นฐาน แล้วให้ model ลองอ่านไฟล์ รัน shell เขียนไฟล์ และรัน `thane jobs` (v0.2.0 ขึ้นไป)
 ทุกอย่างทำในโฟลเดอร์ชั่วคราวที่มี `HOME` แยก ไม่แตะ config จริงและไม่ติดตั้งอะไร
 
 ```sh
@@ -601,7 +602,8 @@ thane jobs run review-go     # run the named jobs
 - Source checks (`"cite"`, on for `private`, available to any kind): the model ends each item
   with `[source: text from the material]`; thane checks that the text is in the material and
   that the item's numbers are in its source. Items that fail get a warning and the report the
-  status `check`.
+  status `check`. So does a job whose model reported nothing at all although there was input
+  (except `review` and `triage`).
 - `private` jobs are guarded twice: the process that asks the model checks the provider
   again, uses no proxy from the environment, and refuses Ollama cloud models and models not
   installed on the server.
@@ -633,7 +635,7 @@ the machine. Available from v0.2.0.
 
 [`scripts/pi-test.sh`](scripts/pi-test.sh) downloads a release, checks it
 against `SHA256SUMS`, runs the basic commands, then has a model read a file,
-run a shell command and write a file. Everything happens in a temporary
+run a shell command, write a file and do `thane jobs` (v0.2.0 and later). Everything happens in a temporary
 directory with its own `HOME`: your real config is not touched and nothing is
 installed.
 

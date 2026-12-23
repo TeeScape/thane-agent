@@ -272,6 +272,14 @@ parts:
 				status = StatusCheck
 			}
 			detail += fmt.Sprintf("; %d item(s) to check (see the report)", cites.problems())
+		} else if cites.ItemsChecked == 0 && j.Kind != KindReview && j.Kind != KindTriage {
+			// There was input, yet the answer is NONE. Small models say
+			// that wrongly at times, so a person should look. A review
+			// may well find nothing, and triage has its own verdict.
+			if status == StatusOK {
+				status = StatusCheck
+			}
+			detail += "; the model reported nothing"
 		}
 	}
 

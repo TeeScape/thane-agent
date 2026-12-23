@@ -242,6 +242,38 @@ func TestRunPrivateCitesAndChecks(t *testing.T) {
 	}
 }
 
+func TestCiteNoneNeedsACheck(t *testing.T) {
+	src := t.TempDir()
+	write(t, src, "a.txt", "rent 8,500 due 5 Jan\n")
+	write(t, src, "b.txt", "nothing here\n")
+	run := func(kind string, answer func(Request) (string, error)) Result {
+		r, f := newRunner(t, `{"report_dir":"`+t.TempDir()+`","provider":"ollama",
+			"jobs":[{"name":"p","kind":"`+kind+`","dir":"`+src+`","files":["*.txt"],"per_file":true,"cite":true,"prompt":"list amounts"}]}`,
+			&fakeAsker{answer: answer})
+		res, err := r.Run(context.Background(), f.Jobs)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return res[0]
+	}
+	none := func(Request) (string, error) { return "NONE", nil }
+	if res := run("private", none); res.Status != StatusCheck || !strings.Contains(res.Detail, "reported nothing") {
+		t.Errorf("private, all NONE: %+v", res)
+	}
+	if res := run("review", none); res.Status != StatusOK {
+		t.Errorf("review, all NONE: %+v", res)
+	}
+	// One file with nothing in it is normal when another had items.
+	if res := run("private", func(r Request) (string, error) {
+		if strings.Contains(r.Prompt, "rent 8,500") {
+			return "- rent 8,500 [source: rent 8,500 due 5 Jan]", nil
+		}
+		return "NONE", nil
+	}); res.Status != StatusOK {
+		t.Errorf("private, one NONE: %+v", res)
+	}
+}
+
 func TestCiteOffByDefaultForReview(t *testing.T) {
 	src := t.TempDir()
 	write(t, src, "a.go", "package a")
