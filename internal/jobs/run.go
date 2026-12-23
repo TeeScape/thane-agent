@@ -208,6 +208,8 @@ func (r *Runner) runJob(ctx context.Context, j *Job) Result {
 	var answers []string
 	var cites citeResult
 	var skipped []string // lines no item cites
+	var missed []string  // files with numbers that nothing was cited from
+	sections := 0        // files (or parts of files) that got an answer
 	listsItems := j.cite() && j.Kind != KindReview && j.Kind != KindTriage
 parts:
 	for i, p := range parts {
@@ -248,6 +250,9 @@ parts:
 		}
 		if listsItems {
 			skipped = append(skipped, leftOut(raw, p.material)...)
+			s := fileSections(p.label, p.material)
+			sections += len(s)
+			missed = append(missed, untouched(raw, s)...)
 		}
 		if errors.Is(err, ErrPartial) {
 			ans += "\n\n_(cut short: the model reached its step limit)_"
@@ -286,6 +291,16 @@ parts:
 			}
 			detail += "; the model reported nothing"
 		}
+	}
+	// Going past one file among several is like answering NONE for it.
+	// With a single file the rules above are enough: its only number may
+	// be a date at the top that no item has a reason to cite.
+	if len(missed) > 0 && sections > 1 && cites.ItemsChecked > 0 {
+		if status == StatusOK {
+			status = StatusCheck
+		}
+		detail += fmt.Sprintf("; nothing cited from %d of %d file(s) or part(s)", len(missed), sections)
+		fmt.Fprintf(&extra, "- nothing cited from: %s\n", oneLine(strings.Join(missed, ", "), 300))
 	}
 	if len(skipped) > 0 {
 		fmt.Fprintf(&extra, "- not cited: %d line(s) with numbers, listed at the end\n", len(skipped))

@@ -2,6 +2,7 @@ package jobs
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"unicode/utf8"
 )
@@ -72,6 +73,49 @@ func leftOut(answer, material string) []string {
 	for i, l := range lines {
 		if !cited[i] {
 			out = append(out, l.text)
+		}
+	}
+	return out
+}
+
+type section struct{ name, text string }
+
+// fileSections cuts material at thane's file headings (see gather).
+// Material without them is one section, called name.
+func fileSections(name, material string) []section {
+	var out []section
+	var lines []string
+	flush := func() {
+		if text := strings.Join(lines, "\n"); strings.TrimSpace(text) != "" {
+			out = append(out, section{name, text})
+		}
+		lines = lines[:0]
+	}
+	for _, l := range strings.Split(material, "\n") {
+		if t := strings.TrimSpace(l); strings.HasPrefix(t, "=== file: ") && strings.HasSuffix(t, " ===") {
+			flush()
+			name = strings.TrimSuffix(strings.TrimPrefix(t, "=== file: "), " ===")
+			continue
+		}
+		lines = append(lines, l)
+	}
+	flush()
+	return out
+}
+
+// untouched returns the names of the sections that hold a line with a
+// number and that no citation in answer was taken from: the model went
+// past a whole file.
+func untouched(answer string, sections []section) []string {
+	quotes := sourceRE.FindAllStringSubmatch(answer, -1)
+	var out []string
+	for _, s := range sections {
+		if len(leftOut("", s.text)) == 0 {
+			continue
+		}
+		text := normalizeText(userText(s.text))
+		if !slices.ContainsFunc(quotes, func(m []string) bool { return found(m[1], text) }) {
+			out = append(out, s.name)
 		}
 	}
 	return out

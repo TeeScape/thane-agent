@@ -10,6 +10,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -837,5 +838,43 @@ func TestCiteFileNameIsNotASource(t *testing.T) {
 	}
 	if _, res := checkCitations("- rent 8,500 [source: rent 8,500]", material); res.problems() != 0 {
 		t.Errorf("real source refused: %+v", res)
+	}
+}
+
+func TestRunFlagsAFileNothingWasCitedFrom(t *testing.T) {
+	for _, c := range []struct {
+		name, second, answer string
+		perFile              bool
+		want                 string // "" for status ok
+	}{
+		{"second file skipped", "gift 2,000\n", "- rent [source: rent 8,500]", false, "b.txt"},
+		{"both cited", "gift 2,000\n", "- rent [source: rent 8,500]\n- gift [source: gift 2,000]", false, ""},
+		{"cites a line without the number", "plan 2027\nbuy flowers\n", "- rent [source: rent 8,500]\n- flowers [source: buy flowers]", false, ""},
+		{"no numbers to miss", "be kind\n", "- rent [source: rent 8,500]", false, ""},
+		{"NONE for one file", "gift 2,000\n", "", true, "b.txt"},
+	} {
+		src := t.TempDir()
+		write(t, src, "a.txt", "rent 8,500\n")
+		write(t, src, "b.txt", c.second)
+		r, f := newRunner(t, `{"report_dir":"`+t.TempDir()+`","provider":"ollama",
+			"jobs":[{"name":"p","kind":"private","dir":"`+src+`","files":["*.txt"],"prompt":"x","per_file":`+strconv.FormatBool(c.perFile)+`}]}`,
+			&fakeAsker{answer: func(q Request) (string, error) {
+				if !c.perFile {
+					return c.answer, nil
+				}
+				if strings.Contains(q.Prompt, "gift") {
+					return "NONE", nil
+				}
+				return "- rent [source: rent 8,500]", nil
+			}})
+		res, _ := r.Run(context.Background(), f.Jobs)
+		rep := read(t, res[0].Report)
+		if c.want == "" {
+			if res[0].Status != StatusOK || strings.Contains(rep, "nothing cited from") {
+				t.Errorf("%s: %+v\n%s", c.name, res[0], rep)
+			}
+		} else if res[0].Status != StatusCheck || !strings.Contains(rep, "- nothing cited from: "+c.want+"\n") || !strings.Contains(res[0].Detail, "1 of 2") {
+			t.Errorf("%s: %+v\n%s", c.name, res[0], rep)
+		}
 	}
 }
