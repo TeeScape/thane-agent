@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Smoke-test a thane release binary on this machine (made for Raspberry Pi 5).
 #
-#   bash pi-test.sh            # tests v0.3.0
+#   bash pi-test.sh            # tests v0.3.1
 #   VERSION=0.1.0 bash pi-test.sh
 #
 # Everything happens in a temporary directory with its own HOME, so your real
@@ -17,7 +17,7 @@
 # real HOME.
 
 set -u
-VERSION="${VERSION:-0.3.0}"
+VERSION="${VERSION:-0.3.1}"
 REPO="TeeScape/thane-agent"
 BASE="https://github.com/$REPO/releases/download/v$VERSION"
 
