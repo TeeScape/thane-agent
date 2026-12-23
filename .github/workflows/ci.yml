@@ -20,7 +20,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
+        # Intel for macOS: GitHub often has no free arm64 Mac, and a job that
+        # waits 15 minutes for one is cancelled. arm64 is still built below,
+        # and install.sh runs on it.
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-15-intel]
         go: [stable]
         include:
           # The oldest Go that go.mod allows.
