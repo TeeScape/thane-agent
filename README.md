@@ -280,6 +280,8 @@ thane jobs run review-go     # รันเฉพาะ job ที่ระบ�
   แล้ว thane เช็กว่าข้อความนั้นอยู่ในต้นฉบับจริงและตัวเลขในข้อนั้นอยู่ในที่มาของมัน
   ข้อที่ไม่ผ่านจะมีคำเตือนต่อท้าย และรายงานจะได้ status `check`
   ถ้า model ตอบว่าไม่มีอะไรเลยทั้งที่มี input ก็ได้ `check` เช่นกัน (ยกเว้น `review` และ `triage`)
+  ท้ายรายงานจะแสดงบรรทัดที่มีตัวเลขแต่ไม่มีข้อไหนอ้างถึง ไม่เกิน 20 บรรทัด (ยกเว้น `review` และ `triage`) เผื่อ model ข้ามไป
+  ส่วนนี้เป็นแค่ข้อสังเกต ไม่เปลี่ยน status และไม่เห็นบรรทัดที่ถูกข้ามซึ่งไม่มีตัวเลข
 - งาน `private` ยังกันเพิ่มอีกชั้น: process ที่ถามโมเดลเช็ก provider ซ้ำเอง ไม่ใช้ proxy จาก environment
   และไม่ยอมใช้ Ollama cloud model หรือโมเดลที่ไม่ได้ติดตั้งไว้ในเครื่อง
 - รายงานอยู่ที่ `report_dir/YYYY-MM-DD/<name>.md` และมี `index.md` รวมของแต่ละวัน
@@ -603,7 +605,9 @@ thane jobs run review-go     # run the named jobs
   with `[source: text from the material]`; thane checks that the text is in the material and
   that the item's numbers are in its source. Items that fail get a warning and the report the
   status `check`. So does a job whose model reported nothing at all although there was input
-  (except `review` and `triage`).
+  (except `review` and `triage`). The end of the report lists the lines with numbers that no
+  item cites (up to 20, same exception), in case the model skipped them. That list is a hint: it does
+  not change the status, and skipped lines without a number are not in it.
 - `private` jobs are guarded twice: the process that asks the model checks the provider
   again, uses no proxy from the environment, and refuses Ollama cloud models and models not
   installed on the server.

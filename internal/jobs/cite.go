@@ -10,11 +10,15 @@ import (
 // citeRules asks for a source on every item. thane checks each one against
 // the material afterwards, because small models mix up which value belongs
 // to which line.
+//
+// It does not offer a word such as NONE for "nothing to report": told of
+// one, qwen2.5:3b answered NONE to notes full of appointments. A model
+// that says NONE by itself is still understood (see checkCitations).
 const citeRules = `Write one item per line. End every item with where it came from, copied word for word from the material, in this form:
 - <the item, in your words> [source: the exact text]
 For example:
 - Meeting with the bank on 3 March [source: bank meeting 3 March 14:00]
-Copy a short piece (a few words up to one line) without changing it. Write numbers, dates and amounts exactly as the material writes them. Write nothing else: no introduction, no closing remarks. Only when the material holds nothing to report, answer with the single word NONE instead of any items.`
+Copy a short piece (a few words up to one line) without changing it. Write numbers, dates and amounts exactly as the material writes them. Write nothing else: no introduction, no closing remarks. The source is always text from inside the material, never a file name.`
 
 // sourceRE finds [source: ...] (or [ที่มา: ...]) citations.
 var sourceRE = regexp.MustCompile(`\[(?i:source|ที่มา)\s*[:：]\s*([^\]\n]+?)\s*\]`)
@@ -60,7 +64,7 @@ func (c citeResult) String() string {
 // marks the problems inline, so the reader sees which items not to trust.
 func checkCitations(answer, material string) (string, citeResult) {
 	var res citeResult
-	norm := normalizeText(material)
+	norm := normalizeText(userText(material))
 	lines := strings.Split(answer, "\n")
 	inTable := false
 	for i, line := range lines {

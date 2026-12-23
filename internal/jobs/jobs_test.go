@@ -766,3 +766,76 @@ func TestNotifyErrorHidesURL(t *testing.T) {
 		t.Errorf("err %v", err)
 	}
 }
+
+func TestLeftOut(t *testing.T) {
+	material := "=== file: notes 2027.txt ===\nนัดหมอฟัน 15 ม.ค. 2027\nrent 8,500 baht due 5 Jan\nno numbers here\nwater   500 baht\nshirt 500 baht\n\n[... 12 bytes left out to fit the model ...]\n"
+	for _, c := range []struct {
+		name, answer string
+		want         []string
+	}{
+		{"nothing cited", "NONE", []string{"นัดหมอฟัน 15 ม.ค. 2027", "rent 8,500 baht due 5 Jan", "water 500 baht", "shirt 500 baht"}},
+		{"part of a line is enough", "- dentist [source: 15 ม.ค. 2027]\n- rent [source: Rent 8,500 baht]\n- [source: water 500]", []string{"shirt 500 baht"}},
+		{"one quote, two lines", "- a [source: 15 ม.ค.]\n- b [source: rent]\n- c [source: 500 baht due]\n- d [source: 500 baht]", []string{"shirt 500 baht"}},
+		{"made-up quote", "- a [source: 15 ม.ค.]\n- b [source: rent 9,000]\n- c [source: water]\n- d [source: shirt]", []string{"rent 8,500 baht due 5 Jan"}},
+		{"quote over lines", "- all [source: นัดหมอฟัน 15 ม.ค. 2027 rent 8,500 baht due 5 Jan ... water 500 baht shirt 500 baht]", nil},
+		{"shortened over lines", "- a [source: นัดหมอฟัน ... rent 8,500]\n- b [source: water ... shirt 500]", nil},
+	} {
+		if got := leftOut(c.answer, material); strings.Join(got, "|") != strings.Join(c.want, "|") {
+			t.Errorf("%s: got %q, want %q", c.name, got, c.want)
+		}
+	}
+	if s := leftOutSection(make([]string, maxLeftOut+3)); !strings.Contains(s, "\n3 more not listed.\n") {
+		t.Errorf("no count of unlisted lines:\n%s", s)
+	}
+}
+
+func TestFileHeadingOnlyForSeveralFiles(t *testing.T) {
+	src := t.TempDir()
+	prompt := func() string {
+		ask := &fakeAsker{answer: func(Request) (string, error) { return "x", nil }}
+		r, f := newRunner(t, `{"report_dir":"`+t.TempDir()+`","provider":"ollama",
+			"jobs":[{"name":"p","kind":"summarize","dir":"`+src+`","files":["*.txt"]}]}`, ask)
+		r.Run(context.Background(), f.Jobs)
+		return ask.reqs[0].Prompt
+	}
+	write(t, src, "a.txt", "alpha\n")
+	if p := prompt(); strings.Contains(p, "a.txt") || !strings.Contains(p, "alpha") {
+		t.Errorf("one file:\n%s", p)
+	}
+	write(t, src, "b.txt", "beta\n")
+	if p := prompt(); !strings.Contains(p, "=== file: a.txt ===\nalpha") || !strings.Contains(p, "=== file: b.txt ===\nbeta") {
+		t.Errorf("two files:\n%s", p)
+	}
+}
+
+func TestRunListsLeftOutLines(t *testing.T) {
+	src := t.TempDir()
+	write(t, src, "n.txt", "rent 8,500 due 5 Jan\n# gift 2,000\n")
+	run := func(kind string) (Result, string) {
+		r, f := newRunner(t, `{"report_dir":"`+t.TempDir()+`","provider":"ollama",
+			"jobs":[{"name":"p","kind":"`+kind+`","dir":"`+src+`","files":["*.txt"],"cite":true,"prompt":"x"}]}`,
+			&fakeAsker{answer: func(Request) (string, error) { return "- rent 8,500 [source: rent 8,500 due 5 Jan]", nil }})
+		res, _ := r.Run(context.Background(), f.Jobs)
+		return res[0], read(t, res[0].Report)
+	}
+	res, rep := run("private")
+	if res.Status != StatusOK || !strings.Contains(rep, "- not cited: 1 line(s)") || !strings.Contains(rep, "\n    # gift 2,000\n") {
+		t.Errorf("%+v\n%s", res, rep)
+	}
+	if strings.Contains(res.Detail, "gift") {
+		t.Errorf("input text in the console line: %q", res.Detail)
+	}
+	if _, rep := run("review"); strings.Contains(rep, "not cited") {
+		t.Errorf("review lists lines:\n%s", rep)
+	}
+}
+
+func TestCiteFileNameIsNotASource(t *testing.T) {
+	material := "=== file: n.txt ===\nrent 8,500\n\n"
+	if out, res := checkCitations("- rent 8,500 [source: n.txt]", material); res.NotFound != 1 {
+		t.Errorf("file name accepted as a source: %+v\n%s", res, out)
+	}
+	if _, res := checkCitations("- rent 8,500 [source: rent 8,500]", material); res.problems() != 0 {
+		t.Errorf("real source refused: %+v", res)
+	}
+}

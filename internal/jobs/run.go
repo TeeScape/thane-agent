@@ -207,6 +207,8 @@ func (r *Runner) runJob(ctx context.Context, j *Job) Result {
 	failedFiles := map[string]bool{}
 	var answers []string
 	var cites citeResult
+	var skipped []string // lines no item cites
+	listsItems := j.cite() && j.Kind != KindReview && j.Kind != KindTriage
 parts:
 	for i, p := range parts {
 		if len(parts) > 1 {
@@ -244,6 +246,9 @@ parts:
 			ans, c = checkCitations(ans, p.material)
 			cites.add(c)
 		}
+		if listsItems {
+			skipped = append(skipped, leftOut(raw, p.material)...)
+		}
 		if errors.Is(err, ErrPartial) {
 			ans += "\n\n_(cut short: the model reached its step limit)_"
 		}
@@ -272,7 +277,7 @@ parts:
 				status = StatusCheck
 			}
 			detail += fmt.Sprintf("; %d item(s) to check (see the report)", cites.problems())
-		} else if cites.ItemsChecked == 0 && j.Kind != KindReview && j.Kind != KindTriage {
+		} else if cites.ItemsChecked == 0 && listsItems {
 			// There was input, yet the answer is NONE. Small models say
 			// that wrongly at times, so a person should look. A review
 			// may well find nothing, and triage has its own verdict.
@@ -281,6 +286,10 @@ parts:
 			}
 			detail += "; the model reported nothing"
 		}
+	}
+	if len(skipped) > 0 {
+		fmt.Fprintf(&extra, "- not cited: %d line(s) with numbers, listed at the end\n", len(skipped))
+		body.WriteString(leftOutSection(skipped))
 	}
 
 	// Triage: read the verdict and escalate when asked to.
@@ -415,8 +424,14 @@ func (r *Runner) gather(ctx context.Context, j *Job, st *state) ([]part, string,
 		if used == 0 {
 			return nil, "no readable files", notes, nil, nil
 		}
-		material, cut := fit(b.String(), max)
-		desc := fmt.Sprintf("%d file(s), %s", used, size(b.Len()))
+		all := b.String()
+		if used == 1 {
+			// One file needs no heading, and a small model may copy the
+			// name from it as its source.
+			_, all, _ = strings.Cut(all, "\n")
+		}
+		material, cut := fit(all, max)
+		desc := fmt.Sprintf("%d file(s), %s", used, size(len(all)))
 		if cut {
 			desc += fmt.Sprintf(", cut to %s", size(max))
 		}
